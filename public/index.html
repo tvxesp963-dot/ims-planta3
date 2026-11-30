@@ -4675,7 +4675,7 @@ window.generarReporteFecha = generarReporteFecha;
     { pn: 'GH39-02176A', color: 'black' },
     { pn: 'GH39-02115A', color: 'white' }
   ];
-  var APP_VER = 'v27nov-2030';   // versión visible en el encabezado: se actualiza en cada entrega
+  var APP_VER = 'v30nov-0910';   // versión visible en el encabezado: se actualiza en cada entrega
   var LOCS = ['p3wh', 'p3wip', 'p3bt', 'p4ims', 'p4wip', 'p4pk', 'p3fl'];   // v49: sin 'Pre-Kit P3 (Almacén)': el pre-kit de P3 nunca pasa por el IMS P3 como bundle   // p3fl: pallets de P3 en ShipQR sin embarcar (Pre-Kit P3 Piso)
   var COL_MOV = 'dlc_cable_mov', COL_AUD = 'dlc_cable_auditoria', COL_CFG = 'dlc_cable_config';
   var IDLE_MS = 10 * 60 * 1000, MAX_FAILS = 5, LOCK_MIN = 5, PEND_H = 8;
@@ -6178,13 +6178,27 @@ window.generarReporteFecha = generarReporteFecha;
       else {
         var o = d.data(), colas = o.colas || {}, hi = hoyISO();
         pl.pubMs = Number(o.publicadoMs) || Date.parse(o.publicadoEn) || 0; pl.archivo = o.planArchivo || '';
+        // v53: el BOM pone el mismo modelo en la cola de cada línea que lo puede correr (B1 y B2) con el pendiente completo.
+        // Cada bundle cuenta UNA sola vez: se reparte entre líneas según su plan por día; sin plan por día va completo a la primera línea.
+        var grp = {}, ordG = [];
         Object.keys(colas).forEach(function (m) {
           (colas[m] || []).forEach(function (c) {
             var gh = String(c.pn || '').trim().toUpperCase(), cab = (st.p4 && st.p4.mapa && st.p4.mapa[gh]) || [];
             if (!cab.length) return;
-            var hoy = 0; (c.porDia || []).forEach(function (x) { if (x && x.f && x.f <= hi) hoy += Number(x.q) || 0; });
-            pl.items.push({ maq: m, gh: gh, modelo: (c.modelos && c.modelos.length ? c.modelos : [c.sm]).filter(Boolean).join(', '), fecha: c.fecha || '', pend: Math.max(0, Number(c.pendiente) || 0), hoy: hoy, pn: cab[0], multi: cab.length > 1 });
+            var k = (c.sm || '') + '|' + gh, g = grp[k];
+            if (!g) { g = grp[k] = { gh: gh, modelo: (c.modelos && c.modelos.length ? c.modelos : [c.sm]).filter(Boolean).join(', '), fecha: c.fecha || '', pend: Math.max(0, Number(c.pendiente) || 0), pn: cab[0], multi: cab.length > 1, lin: [] }; ordG.push(k); }
+            var q = 0, hoy = 0; (c.porDia || []).forEach(function (x) { var v = Number(x && x.q) || 0; q += v; if (x && x.f && x.f <= hi) hoy += v; });
+            g.lin.push({ maq: m, q: q, hoy: hoy });
           });
+        });
+        ordG.forEach(function (k) {
+          var g = grp[k], conQ = g.lin.filter(function (l) { return l.q > 0; }), tot = 0, base = function (maq, pend, hoy) { return { maq: maq, gh: g.gh, modelo: g.modelo, fecha: g.fecha, pend: pend, hoy: hoy, pn: g.pn, multi: g.multi }; };
+          conQ.forEach(function (l) { tot += l.q; });
+          if (!conQ.length || g.pend <= 0) { pl.items.push(base(g.lin[0].maq, g.pend, 0)); return; }
+          var asig = conQ.map(function (l) { return Math.min(l.q, g.pend); }), suma = 0;
+          asig.forEach(function (v, i) { if (suma + v > g.pend) asig[i] = Math.max(0, g.pend - suma); suma += asig[i]; });
+          if (suma < g.pend) { var mx = 0; conQ.forEach(function (l, i) { if (l.q > conQ[mx].q) mx = i; }); asig[mx] += g.pend - suma; }   // lo que no alcanzó a programarse va a la línea con más plan
+          conQ.forEach(function (l, i) { if (asig[i] > 0) pl.items.push(base(l.maq, asig[i], Math.min(l.hoy, asig[i]))); });
         });
         pl.items.sort(function (a, b) { return String(a.fecha || '9999').localeCompare(String(b.fecha || '9999')) || a.maq.localeCompare(b.maq); });
         pl.ok = true;
