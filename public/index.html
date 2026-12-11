@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261211a";
+var APP_VERSION = "20261211b";
 (function(){
   try{
     var key = 'ims_p3_version';
@@ -4702,7 +4702,15 @@ window.generarReporteFecha = generarReporteFecha;
     { pn: 'GH39-02176A', color: 'black' },
     { pn: 'GH39-02115A', color: 'white' }
   ];
-  var APP_VER = 'v11dic-1215';   // versión visible en el encabezado: se actualiza en cada entrega
+  var PARTES_BASE = PARTES.map(function (p) { return p.pn; });
+  var PARTES_EXTRA = [];   // v54: cables agregados desde Admin (config 'partes')
+  function aplicarPartes(lista) {
+    PARTES.length = 0;
+    PARTES.push({ pn: 'GH39-02176A', color: 'black' }, { pn: 'GH39-02115A', color: 'white' });
+    PARTES_EXTRA = Array.isArray(lista) ? lista : [];
+    PARTES_EXTRA.forEach(function (x) { if (x && x.pn && x.activo !== false && !PARTES.some(function (p) { return p.pn === x.pn; })) PARTES.push({ pn: x.pn, color: x.color || 'gray' }); });
+  }
+  var APP_VER = 'v11dic-1230';   // versión visible en el encabezado: se actualiza en cada entrega
   var LOCS = ['p3wh', 'p3wip', 'p3bt', 'p4ims', 'p4wip', 'p4pk', 'p3fl'];   // v49: sin 'Pre-Kit P3 (Almacén)': el pre-kit de P3 nunca pasa por el IMS P3 como bundle   // p3fl: pallets de P3 en ShipQR sin embarcar (Pre-Kit P3 Piso)
   var COL_MOV = 'dlc_cable_mov', COL_AUD = 'dlc_cable_auditoria', COL_CFG = 'dlc_cable_config';
   var IDLE_MS = 10 * 60 * 1000, MAX_FAILS = 5, LOCK_MIN = 5, PEND_H = 8;
@@ -4730,11 +4738,11 @@ window.generarReporteFecha = generarReporteFecha;
       total: 'Total bajo responsabilidad', item: 'Material a granel', bundle: 'Bundle', enviadoHoy: 'Enviado a Dallas hoy', expo: 'Exposición (USD)', dif: 'Dif. vs Samsung',
       flow: 'Recorrido del cable', matrix: 'Control por parte y color', conc: 'Conciliación contra Samsung', alertas: 'Alertas', sinAlertas: 'Sin alertas. Todo cuadra.',
       movForm: 'Registrar movimiento', movList: 'Movimientos recientes', sec: 'Seguridad y bitácora', samsungT: 'Reporte de Samsung (captura)',
-      lAlm3: 'Almacén P3', lWip3: 'WIP P3', lBt3: 'Bundle term. P3', lPk3: 'Pre-Kit P3 (Almacén)', lAlm4: 'Almacén P4', lWip4: 'WIP P4', lPk4: 'Pre-Kit P4 (Piso)', detT: 'Detalle de bundles por ubicación (IMS P3, IMS P4 y Pre-Kit)', detP3: 'STOCK IMS P3', detW3: 'WIP P3 (CABLE A GRANEL)', detBundle: 'Bundle (GH90)', detDesc: 'Líneas en IMS P4', detStock: 'Stock IMS P4', detLin: 'En línea (WIP P4)', detAlm: 'En almacén', detPk: 'Pre-Kit P4 (ShipQR)', detNo: 'No existe en IMS P4', detNota: 'Cada fila es un bundle GH90 ligado al cable por el BOM. El renglón Total de cada cable cuadra con las tarjetas del recorrido. Almacén P3, WIP P3 y Pre-Kit P3 son cable/capturas, no tienen desglose por bundle.', lQR: 'Pre-Kit P3 (Piso)', rtP3: 'CAMINO P3', rtLinP3: 'Pre-kit A16/A17 en línea P3 (el bundle no entra al IMS P3)', rtDallas: 'Dallas', rtRampa: 'Rampa', parte: 'Parte', color: 'Color', black: 'Negro', white: 'Blanco',
+      lAlm3: 'Almacén P3', lWip3: 'WIP P3', lBt3: 'Bundle term. P3', lPk3: 'Pre-Kit P3 (Almacén)', lAlm4: 'Almacén P4', lWip4: 'WIP P4', lPk4: 'Pre-Kit P4 (Piso)', detT: 'Detalle de bundles por ubicación (IMS P3, IMS P4 y Pre-Kit)', detP3: 'STOCK IMS P3', detW3: 'WIP P3 (CABLE A GRANEL)', detBundle: 'Bundle (GH90)', detDesc: 'Líneas en IMS P4', detStock: 'Stock IMS P4', detLin: 'En línea (WIP P4)', detAlm: 'En almacén', detPk: 'Pre-Kit P4 (ShipQR)', detNo: 'No existe en IMS P4', detNota: 'Cada fila es un bundle GH90 ligado al cable por el BOM. El renglón Total de cada cable cuadra con las tarjetas del recorrido. Almacén P3, WIP P3 y Pre-Kit P3 son cable/capturas, no tienen desglose por bundle.', lQR: 'Pre-Kit P3 (Piso)', rtP3: 'CAMINO P3', rtLinP3: 'Pre-kit A16/A17 en línea P3 (el bundle no entra al IMS P3)', rtDallas: 'Dallas', rtRampa: 'Rampa', parte: 'Parte', color: 'Color', black: 'Negro', white: 'Blanco', gray: 'Otro color', pcT: 'Cables bajo control (números de parte)', pcNota: 'Agrega o quita números de parte de cable DLC. Los bundles GH90 se ligan solos por el BOM. Los 2 cables base no se pueden quitar.', pcPn: 'Número de parte (ej. GH39-02203A)', pcColor: 'Color', pcAdd: '＋ Agregar cable', pcDel: 'Quitar', pcBase: 'Base', pcPw: 'Confirma el cambio de cables bajo control con la contraseña de Cable DLC.', pcYa: 'Ese número de parte ya está en el control.', pcMal: 'Escribe un número de parte válido (ej. GH39-02203A) y elige el color.', pcOk: 'Cables bajo control actualizados', pcConfDel: '¿Quitar {p} del control? Sus movimientos se guardan, solo deja de mostrarse.',
       sistema: 'Sistema', samsung: 'Samsung', estado: 'Estado', cuadra: 'Cuadra', revisar: 'Revisar', tipoSam: 'Tipo Samsung',
       tipo: 'Movimiento', cant: 'Cantidad', ref: 'Documento / referencia', nota: 'Nota', registrar: 'Registrar', loc: 'Locación', kind: 'Tipo de cable', motivo: 'Motivo (obligatorio)',
       t_ISSUE: 'Surtir de Almacén P3 a WIP P3', t_ASSEMBLE: 'Ensamblar bundle en P3', t_RTN_BT: 'Bundle terminado regresa al IMS P3', t_PREKIT_P3: 'Bundle a Pre-Kit P3 (A16 / A17)', t_SHIP_P4: 'Enviar bundle a Almacén P4', t_RUN_P4: 'Corrida: Almacén P4 a línea (WIP P4)', t_QR: 'Etiqueta QR: descuenta y envía a Dallas', t_LOSS: 'Pérdida / merma',
-      c_OPEN: 'Saldo inicial', c_RTN_BT: 'Bundle a IMS P3', c_PREKIT_P3: 'A Pre-Kit P3', openT: 'Saldo inicial en WIP P3 (solo una vez)', openNota: 'Cable que ya está en WIP P3 antes de usar esta pantalla. No mueve el inventario del IMS P3. Almacén P3, Almacén P4, piso y Dallas se leen solos.', openBtn: 'Registrar saldo inicial', openYa: 'Ya hay un saldo inicial para {p}. Anúlalo primero en Movimientos recientes.', openVacio: 'Captura al menos una cantidad.', openConf: '¿Registrar el saldo inicial en WIP P3? Solo debe hacerse una vez.', openOk: 'Saldo inicial registrado', t_RETURN: 'Devolver cable sobrante a Almacén P3 (Entrada en el IMS)', c_RETURN: 'Devolución a Almacén P3', anularRET: 'Una devolución no se anula aquí: registra una Salida en el IMS P3.', c_ISSUE: 'Surtido P3', c_ASSEMBLE: 'Ensamble', c_SHIP_P4: 'Envío a P4', c_RUN_P4: 'Corrida', c_QR: 'Etiqueta QR', c_LOSS: 'Pérdida', c_ADJ: 'Ajuste WIP P3', adjBtn: '± Ajustar WIP P3 (agregar / quitar cable)', adjT: 'Ajuste de cable en WIP P3', adjNota: 'Solo cambia el WIP P3 de esta pantalla. Almacén P3 y P4 se ajustan con el botón AJUSTE de cada IMS; bundles y Pre-Kit salen del QR y ShipQR.', adjMas: '＋ Agregar', adjMenos: '－ Quitar', adjAct: 'WIP P3 actual', adjQueda: 'Quedará', adjPw: 'Confirma el ajuste de WIP P3 con la contraseña de Cable DLC.', adjOk: 'Ajuste registrado', adjFalta: 'Elige cable, agregar/quitar, cantidad y motivo.', adjNeg: 'No puedes quitar más de lo que hay en WIP P3 ({n}).',
+      c_OPEN: 'Saldo inicial', c_RTN_BT: 'Bundle a IMS P3', c_PREKIT_P3: 'A Pre-Kit P3', openT: 'Saldo inicial en WIP P3 (solo una vez)', openNota: 'Cable que ya está en WIP P3 antes de usar esta pantalla. No mueve el inventario del IMS P3. Almacén P3, Almacén P4, piso y Dallas se leen solos.', openBtn: 'Registrar saldo inicial', openYa: 'Ya hay un saldo inicial para {p}. Anúlalo primero en Movimientos recientes.', openVacio: 'Captura al menos una cantidad.', openConf: '¿Registrar el saldo inicial en WIP P3? Solo debe hacerse una vez.', openOk: 'Saldo inicial registrado', t_RETURN: 'Devolver cable sobrante a Almacén P3 (Entrada en el IMS)', c_RETURN: 'Devolución a Almacén P3', anularRET: 'Una devolución no se anula aquí: registra una Salida en el IMS P3.', c_ISSUE: 'Surtido P3', c_ASSEMBLE: 'Ensamble', c_SHIP_P4: 'Envío a P4', c_RUN_P4: 'Corrida', c_QR: 'Etiqueta QR', c_LOSS: 'Pérdida',
       hora: 'Fecha', usuario: 'Usuario', rol: 'Rol', accion: 'Acción', anular: 'Anular', ajustar: 'Ajustar', eliminar: 'Eliminar', elimSel: 'Eliminar seleccionados', todos: 'Todos', confElimN: '¿Eliminar {n} movimientos para siempre? (úsalo solo para pruebas)', okElimN: '{n} movimientos eliminados', nadaSel: 'No hay movimientos seleccionados', omitidos: ' (omitidos {n}: surtidos/devoluciones del IMS)', nuevaCant: 'Nueva cantidad:', nuevaBu: 'Nuevo número de bundles:', confElim: '¿Eliminar este movimiento para siempre? (úsalo solo para pruebas)', okAjus: 'Movimiento ajustado', okElim: 'Movimiento eliminado', cantMal: 'Cantidad no válida', anulado: 'Anulado', anularMotivo: 'Motivo de la anulación:', anularISSUE: 'Un surtido no se anula aquí: registra una Entrada en el IMS P3.',
       invalida: 'Cantidad inválida', sinStock: 'No hay suficiente en el origen: disponibles {n}.', sinPN: 'Ese número de parte no está en el inventario del IMS P3.', sinMotivo: 'Escribe el motivo.',
       okReg: 'Movimiento registrado', okAnul: 'Movimiento anulado', sinPermiso: 'Sin permiso',
@@ -4755,11 +4763,11 @@ window.generarReporteFecha = generarReporteFecha;
       total: 'Total under responsibility', item: 'Bulk material', bundle: 'Bundle', enviadoHoy: 'Shipped to Dallas today', expo: 'Exposure (USD)', dif: 'Diff. vs Samsung',
       flow: 'Cable path', matrix: 'Control by part and color', conc: 'Reconciliation against Samsung', alertas: 'Alerts', sinAlertas: 'No alerts. Everything matches.',
       movForm: 'Record movement', movList: 'Recent movements', sec: 'Security and audit log', samsungT: 'Samsung report (entry)',
-      lAlm3: 'P3 Warehouse', lWip3: 'WIP P3', lBt3: 'P3 Fin. bundle', lPk3: 'P3 Pre-Kit (WH)', lAlm4: 'P4 Warehouse', lWip4: 'WIP P4', lPk4: 'P4 Pre-Kit (Floor)', detT: 'Bundle detail by location (IMS P3, IMS P4 and Pre-Kit)', detP3: 'IMS P3 STOCK', detW3: 'WIP P3 (BULK CABLE)', detBundle: 'Bundle (GH90)', detDesc: 'Lines in IMS P4', detStock: 'IMS P4 stock', detLin: 'On line (WIP P4)', detAlm: 'In warehouse', detPk: 'P4 Pre-Kit (ShipQR)', detNo: 'Not found in IMS P4', detNota: 'Each row is a GH90 bundle linked to the cable by the BOM. Each cable Total row matches the journey cards. P3 Warehouse, WIP P3 and P3 Pre-Kit are bulk cable/captured, with no per-bundle breakdown.', lQR: 'P3 Pre-Kit (Floor)', rtP3: 'P3 ROUTE', rtLinP3: 'A16/A17 pre-kit on P3 line (the bundle does not enter IMS P3)', rtDallas: 'Dallas', rtRampa: 'Ramp', parte: 'Part', color: 'Color', black: 'Black', white: 'White',
+      lAlm3: 'P3 Warehouse', lWip3: 'WIP P3', lBt3: 'P3 Fin. bundle', lPk3: 'P3 Pre-Kit (WH)', lAlm4: 'P4 Warehouse', lWip4: 'WIP P4', lPk4: 'P4 Pre-Kit (Floor)', detT: 'Bundle detail by location (IMS P3, IMS P4 and Pre-Kit)', detP3: 'IMS P3 STOCK', detW3: 'WIP P3 (BULK CABLE)', detBundle: 'Bundle (GH90)', detDesc: 'Lines in IMS P4', detStock: 'IMS P4 stock', detLin: 'On line (WIP P4)', detAlm: 'In warehouse', detPk: 'P4 Pre-Kit (ShipQR)', detNo: 'Not found in IMS P4', detNota: 'Each row is a GH90 bundle linked to the cable by the BOM. Each cable Total row matches the journey cards. P3 Warehouse, WIP P3 and P3 Pre-Kit are bulk cable/captured, with no per-bundle breakdown.', lQR: 'P3 Pre-Kit (Floor)', rtP3: 'P3 ROUTE', rtLinP3: 'A16/A17 pre-kit on P3 line (the bundle does not enter IMS P3)', rtDallas: 'Dallas', rtRampa: 'Ramp', parte: 'Part', color: 'Color', black: 'Black', white: 'White', gray: 'Other color', pcT: 'Cables under control (part numbers)', pcNota: 'Add or remove DLC cable part numbers. GH90 bundles are linked automatically by the BOM. The 2 base cables cannot be removed.', pcPn: 'Part number (e.g. GH39-02203A)', pcColor: 'Color', pcAdd: '＋ Add cable', pcDel: 'Remove', pcBase: 'Base', pcPw: 'Confirm the change of controlled cables with the DLC Cable password.', pcYa: 'That part number is already under control.', pcMal: 'Enter a valid part number (e.g. GH39-02203A) and choose the color.', pcOk: 'Controlled cables updated', pcConfDel: 'Remove {p} from control? Its movements are kept, it is only hidden.',
       sistema: 'System', samsung: 'Samsung', estado: 'Status', cuadra: 'Matches', revisar: 'Review', tipoSam: 'Samsung type',
       tipo: 'Movement', cant: 'Quantity', ref: 'Document / reference', nota: 'Note', registrar: 'Record', loc: 'Location', kind: 'Cable type', motivo: 'Reason (required)',
       t_ISSUE: 'Issue from P3 Warehouse to WIP P3', t_ASSEMBLE: 'Assemble bundle in P3', t_RTN_BT: 'Finished bundle returns to IMS P3', t_PREKIT_P3: 'Bundle to P3 Pre-Kit (A16 / A17)', t_SHIP_P4: 'Ship bundle to P4 Warehouse', t_RUN_P4: 'Model run: P4 Warehouse to line (WIP P4)', t_QR: 'QR label: deduct and ship to Dallas', t_LOSS: 'Loss / scrap',
-      c_OPEN: 'Opening balance', c_RTN_BT: 'Bundle to IMS P3', c_PREKIT_P3: 'To P3 Pre-Kit', openT: 'Opening balance in WIP P3 (once only)', openNota: 'Cable already in WIP P3 before using this screen. It does not move IMS P3 inventory. P3 Warehouse, P4 Warehouse, floor and Dallas are read automatically.', openBtn: 'Record opening balance', openYa: 'There is already an opening balance for {p}. Void it first in Recent movements.', openVacio: 'Enter at least one quantity.', openConf: 'Record the opening balance in WIP P3? It should only be done once.', openOk: 'Opening balance recorded', t_RETURN: 'Return leftover cable to P3 Warehouse (IMS Entry)', c_RETURN: 'Return to P3 Warehouse', anularRET: 'A return is not voided here: record an Exit in IMS P3.', c_ISSUE: 'P3 issue', c_ASSEMBLE: 'Assembly', c_SHIP_P4: 'Ship to P4', c_RUN_P4: 'Model run', c_QR: 'QR label', c_LOSS: 'Loss', c_ADJ: 'WIP P3 adjustment', adjBtn: '± Adjust WIP P3 (add / remove cable)', adjT: 'Cable adjustment in WIP P3', adjNota: 'Only changes WIP P3 on this screen. P3 and P4 Warehouse are adjusted with the ADJUST button of each IMS; bundles and Pre-Kit come from QR and ShipQR.', adjMas: '＋ Add', adjMenos: '－ Remove', adjAct: 'Current WIP P3', adjQueda: 'Will be', adjPw: 'Confirm the WIP P3 adjustment with the DLC Cable password.', adjOk: 'Adjustment recorded', adjFalta: 'Choose cable, add/remove, quantity and reason.', adjNeg: 'You cannot remove more than what is in WIP P3 ({n}).',
+      c_OPEN: 'Opening balance', c_RTN_BT: 'Bundle to IMS P3', c_PREKIT_P3: 'To P3 Pre-Kit', openT: 'Opening balance in WIP P3 (once only)', openNota: 'Cable already in WIP P3 before using this screen. It does not move IMS P3 inventory. P3 Warehouse, P4 Warehouse, floor and Dallas are read automatically.', openBtn: 'Record opening balance', openYa: 'There is already an opening balance for {p}. Void it first in Recent movements.', openVacio: 'Enter at least one quantity.', openConf: 'Record the opening balance in WIP P3? It should only be done once.', openOk: 'Opening balance recorded', t_RETURN: 'Return leftover cable to P3 Warehouse (IMS Entry)', c_RETURN: 'Return to P3 Warehouse', anularRET: 'A return is not voided here: record an Exit in IMS P3.', c_ISSUE: 'P3 issue', c_ASSEMBLE: 'Assembly', c_SHIP_P4: 'Ship to P4', c_RUN_P4: 'Model run', c_QR: 'QR label', c_LOSS: 'Loss',
       hora: 'Date', usuario: 'User', rol: 'Role', accion: 'Action', anular: 'Void', ajustar: 'Adjust', eliminar: 'Delete', elimSel: 'Delete selected', todos: 'All', confElimN: 'Delete {n} movements permanently? (use only for tests)', okElimN: '{n} movements deleted', nadaSel: 'No movements selected', omitidos: ' ({n} skipped: IMS issues/returns)', nuevaCant: 'New quantity:', nuevaBu: 'New number of bundles:', confElim: 'Delete this movement permanently? (use only for tests)', okAjus: 'Movement adjusted', okElim: 'Movement deleted', cantMal: 'Invalid quantity', anulado: 'Voided', anularMotivo: 'Reason for voiding:', anularISSUE: 'An issue is not voided here: record an Entry in IMS P3.',
       invalida: 'Invalid quantity', sinStock: 'Not enough at the source: {n} available.', sinPN: 'That part number is not in the IMS P3 inventory.', sinMotivo: 'Enter the reason.',
       okReg: 'Movement recorded', okAnul: 'Movement voided', sinPermiso: 'No permission',
@@ -4780,11 +4788,11 @@ window.generarReporteFecha = generarReporteFecha;
       total: '총 관리 수량', item: '벌크 자재', bundle: '번들', enviadoHoy: '오늘 달라스 출고', expo: '노출 금액 (USD)', dif: '삼성 대비 차이',
       flow: '케이블 이동 경로', matrix: '품번·색상별 관리', conc: '삼성 보고서 대조', alertas: '알림', sinAlertas: '알림 없음. 모두 일치합니다.',
       movForm: '이동 등록', movList: '최근 이동 내역', sec: '보안 및 감사 로그', samsungT: '삼성 보고서 (입력)',
-      lAlm3: 'P3 창고', lWip3: 'P3 WIP', lBt3: 'P3 완성 번들', lPk3: 'P3 프리킷 (창고)', lAlm4: 'P4 창고', lWip4: 'P4 WIP', lPk4: 'P4 프리킷 (현장)', detT: '위치별 번들 상세 (IMS P3, IMS P4, 프리킷)', detP3: 'IMS P3 재고', detW3: 'P3 WIP (벌크 케이블)', detBundle: '번들 (GH90)', detDesc: 'IMS P4 라인', detStock: 'IMS P4 재고', detLin: '라인 (P4 WIP)', detAlm: '창고', detPk: 'P4 프리킷 (ShipQR)', detNo: 'IMS P4에 없음', detNota: '각 행은 BOM이 케이블과 연결한 GH90 번들입니다. 케이블별 합계 행은 위 흐름 카드와 일치합니다. P3 창고, P3 WIP, P3 프리킷은 번들별 내역이 없습니다.', lQR: 'P3 프리킷 (현장)', rtP3: 'P3 경로', rtLinP3: 'P3 라인 A16/A17 프리킷 (번들은 IMS P3에 입고되지 않음)', rtDallas: '달라스', rtRampa: '램프', parte: '품번', color: '색상', black: '검정', white: '흰색',
+      lAlm3: 'P3 창고', lWip3: 'P3 WIP', lBt3: 'P3 완성 번들', lPk3: 'P3 프리킷 (창고)', lAlm4: 'P4 창고', lWip4: 'P4 WIP', lPk4: 'P4 프리킷 (현장)', detT: '위치별 번들 상세 (IMS P3, IMS P4, 프리킷)', detP3: 'IMS P3 재고', detW3: 'P3 WIP (벌크 케이블)', detBundle: '번들 (GH90)', detDesc: 'IMS P4 라인', detStock: 'IMS P4 재고', detLin: '라인 (P4 WIP)', detAlm: '창고', detPk: 'P4 프리킷 (ShipQR)', detNo: 'IMS P4에 없음', detNota: '각 행은 BOM이 케이블과 연결한 GH90 번들입니다. 케이블별 합계 행은 위 흐름 카드와 일치합니다. P3 창고, P3 WIP, P3 프리킷은 번들별 내역이 없습니다.', lQR: 'P3 프리킷 (현장)', rtP3: 'P3 경로', rtLinP3: 'P3 라인 A16/A17 프리킷 (번들은 IMS P3에 입고되지 않음)', rtDallas: '달라스', rtRampa: '램프', parte: '품번', color: '색상', black: '검정', white: '흰색', gray: '기타 색상', pcT: '관리 대상 케이블 (품번)', pcNota: 'DLC 케이블 품번을 추가하거나 제거합니다. GH90 번들은 BOM으로 자동 연결됩니다. 기본 케이블 2개는 제거할 수 없습니다.', pcPn: '품번 (예: GH39-02203A)', pcColor: '색상', pcAdd: '＋ 케이블 추가', pcDel: '제거', pcBase: '기본', pcPw: 'Cable DLC 비밀번호로 관리 대상 케이블 변경을 확인하세요.', pcYa: '이미 관리 중인 품번입니다.', pcMal: '올바른 품번(예: GH39-02203A)을 입력하고 색상을 선택하세요.', pcOk: '관리 대상 케이블이 변경되었습니다', pcConfDel: '{p}을(를) 관리에서 제거할까요? 이동 내역은 보존되고 화면에서만 숨겨집니다.',
       sistema: '시스템', samsung: '삼성', estado: '상태', cuadra: '일치', revisar: '확인', tipoSam: '삼성 구분',
       tipo: '이동', cant: '수량', ref: '문서 / 참조', nota: '메모', registrar: '등록', loc: '위치', kind: '케이블 구분', motivo: '사유 (필수)',
       t_ISSUE: 'P3 창고에서 P3 WIP로 불출', t_ASSEMBLE: 'P3에서 번들 조립', t_RTN_BT: '완성 번들 IMS P3 입고', t_PREKIT_P3: '번들 P3 프리킷으로 이동 (A16 / A17)', t_SHIP_P4: 'P4 창고로 번들 출고', t_RUN_P4: '모델 투입: P4 창고에서 라인(P4 WIP)으로', t_QR: 'QR 라벨: 차감 후 달라스 출고', t_LOSS: '분실 / 손실',
-      c_OPEN: '기초 재고', c_RTN_BT: '번들 IMS P3 입고', c_PREKIT_P3: 'P3 프리킷으로', openT: 'P3 WIP 기초 재고 (1회만)', openNota: '이 화면을 사용하기 전부터 P3 WIP에 있던 케이블입니다. IMS P3 재고는 움직이지 않습니다. P3 창고, P4 창고, 현장, 달라스는 자동으로 읽습니다.', openBtn: '기초 재고 등록', openYa: '{p}의 기초 재고가 이미 있습니다. 최근 이동 내역에서 먼저 취소하세요.', openVacio: '수량을 하나 이상 입력하세요.', openConf: 'P3 WIP 기초 재고를 등록할까요? 한 번만 해야 합니다.', openOk: '기초 재고가 등록되었습니다', t_RETURN: '남은 케이블을 P3 창고로 반환 (IMS 입고)', c_RETURN: 'P3 창고 반환', anularRET: '반환은 여기서 취소할 수 없습니다. IMS P3에 출고를 등록하세요.', c_ISSUE: 'P3 불출', c_ASSEMBLE: '조립', c_SHIP_P4: 'P4 출고', c_RUN_P4: '모델 투입', c_QR: 'QR 라벨', c_LOSS: '분실', c_ADJ: 'P3 WIP 조정', adjBtn: '± P3 WIP 조정 (케이블 추가 / 제거)', adjT: 'P3 WIP 케이블 조정', adjNota: '이 화면의 P3 WIP만 변경합니다. P3·P4 창고는 각 IMS의 조정 버튼으로 조정하고, 번들과 프리킷은 QR과 ShipQR에서 읽습니다.', adjMas: '＋ 추가', adjMenos: '－ 제거', adjAct: '현재 P3 WIP', adjQueda: '조정 후', adjPw: 'Cable DLC 비밀번호로 P3 WIP 조정을 확인하세요.', adjOk: '조정이 등록되었습니다', adjFalta: '케이블, 추가/제거, 수량, 사유를 선택하세요.', adjNeg: 'P3 WIP 수량({n})보다 많이 제거할 수 없습니다.',
+      c_OPEN: '기초 재고', c_RTN_BT: '번들 IMS P3 입고', c_PREKIT_P3: 'P3 프리킷으로', openT: 'P3 WIP 기초 재고 (1회만)', openNota: '이 화면을 사용하기 전부터 P3 WIP에 있던 케이블입니다. IMS P3 재고는 움직이지 않습니다. P3 창고, P4 창고, 현장, 달라스는 자동으로 읽습니다.', openBtn: '기초 재고 등록', openYa: '{p}의 기초 재고가 이미 있습니다. 최근 이동 내역에서 먼저 취소하세요.', openVacio: '수량을 하나 이상 입력하세요.', openConf: 'P3 WIP 기초 재고를 등록할까요? 한 번만 해야 합니다.', openOk: '기초 재고가 등록되었습니다', t_RETURN: '남은 케이블을 P3 창고로 반환 (IMS 입고)', c_RETURN: 'P3 창고 반환', anularRET: '반환은 여기서 취소할 수 없습니다. IMS P3에 출고를 등록하세요.', c_ISSUE: 'P3 불출', c_ASSEMBLE: '조립', c_SHIP_P4: 'P4 출고', c_RUN_P4: '모델 투입', c_QR: 'QR 라벨', c_LOSS: '분실',
       hora: '일시', usuario: '사용자', rol: '권한', accion: '작업', anular: '취소', ajustar: '수정', eliminar: '삭제', elimSel: '선택 삭제', todos: '전체', confElimN: '{n}건을 영구 삭제할까요? (테스트용으로만 사용)', okElimN: '{n}건 삭제됨', nadaSel: '선택된 내역이 없습니다', omitidos: ' ({n}건 제외: IMS 불출/반납)', nuevaCant: '새 수량:', nuevaBu: '새 번들 수:', confElim: '이 내역을 영구 삭제할까요? (테스트용으로만 사용)', okAjus: '내역이 수정되었습니다', okElim: '내역이 삭제되었습니다', cantMal: '수량이 올바르지 않습니다', anulado: '취소됨', anularMotivo: '취소 사유:', anularISSUE: '불출은 여기서 취소할 수 없습니다. IMS P3에 입고를 등록하세요.',
       invalida: '수량이 올바르지 않습니다', sinStock: '출발 위치 수량이 부족합니다: 가용 {n}.', sinPN: '해당 품번이 IMS P3 재고에 없습니다.', sinMotivo: '사유를 입력하세요.',
       okReg: '이동이 등록되었습니다', okAnul: '이동이 취소되었습니다', sinPermiso: '권한 없음',
@@ -4828,7 +4836,6 @@ window.generarReporteFecha = generarReporteFecha;
         case 'SHIP_P4': r.p3bt.bundle -= q; r.p4ims.bundle += q; break;
         case 'RUN_P4': r.p4ims.bundle -= q; r.p4wip.bundle += q; break;
         case 'QR': r.p4wip.bundle -= q; r.enviadoTotal += q; if (String(m.fecha).slice(0, 10) === hoyISO) r.enviadoHoy += q; break;
-        case 'ADJ': r.p3wip.item += q; break;                     // ajuste manual de WIP P3 (+ agrega / - quita)
         case 'LOSS': if (r[m.loc]) { r[m.loc][m.kind === 'bundle' ? 'bundle' : 'item'] -= q; } r.perdido += q; break;
       }
     });
@@ -4880,8 +4887,8 @@ window.generarReporteFecha = generarReporteFecha;
   function n(x) { return Math.round(Number(x) || 0).toLocaleString('en-US'); }
   function sg(x) { return (x > 0 ? '+' : '') + n(x); }
   function hoyISO() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
-  function colorTxt(c) { return c === 'black' ? T('black') : T('white'); }
-  function chip(c) { return '<span class="dlc-chip ' + (c === 'black' ? 'k' : 'w') + '"></span>'; }
+  function colorTxt(c) { return c === 'black' ? T('black') : c === 'white' ? T('white') : T('gray'); }
+  function chip(c) { return '<span class="dlc-chip ' + (c === 'black' ? 'k' : c === 'white' ? 'w' : 'g') + '"></span>'; }
   function el(id) { return document.getElementById(id); }
   function val(id) { var e = el(id); return e ? e.value : ''; }
   function wrap() { return el('dlc-wrap'); }
@@ -5012,7 +5019,7 @@ window.generarReporteFecha = generarReporteFecha;
     return Math.max(0, Math.min(w, actual));
   }
   function claves() { return st.filtro === 'all' ? PARTES.map(function (p) { return p.pn; }) : [st.filtro]; }
-  function colorDe(pn) { return PARTES.filter(function (p) { return p.pn === pn; })[0].color; }
+  function colorDe(pn) { var p = PARTES.filter(function (x) { return x.pn === pn; })[0] || PARTES_EXTRA.filter(function (x) { return x.pn === pn; })[0]; return p ? (p.color || 'gray') : 'gray'; }
 
   /* ---------------- SEGURIDAD (igual que Montos de ShipQR) ---------------- */
   async function sha(txt) {
@@ -5223,6 +5230,8 @@ window.generarReporteFecha = generarReporteFecha;
   }
 
   async function cargar() {
+    try { var pc = await db.collection(COL_CFG).doc('partes').get(); aplicarPartes(pc.exists ? pc.data().lista : []); } catch (e) { aplicarPartes([]); }
+    if (st.filtro && st.filtro !== 'all' && !PARTES.some(function (p) { return p.pn === st.filtro; })) st.filtro = 'all';
     await cargarP4();
     await cargarPlanDLC();
     var q = await db.collection(COL_MOV).orderBy('fecha', 'desc').limit(2000).get();
@@ -5372,7 +5381,7 @@ window.generarReporteFecha = generarReporteFecha;
         LOCS.map(function (l) { var t = 0, it = 0, bu = 0; keys.forEach(function (pn) { t += totalLoc(res[pn], l); it += res[pn][l].item; bu += res[pn][l].bundle; }); return '<td style="' + bs + '"><b>' + n(t) + '</b>' + (GRAN_LOC[l] ? '<br><span class="dlc-mut">' + n(it) + ' / ' + n(bu) + '</span>' : '') + '</td>'; }).join('') +
         '<td style="' + bs + '"><b>' + n(keys.reduce(function (s2, pn) { return s2 + totalPn(res[pn]); }, 0)) + '</b></td></tr>';
     })();
-    html += '</tbody></table></div><div class="dlc-mut">' + h(T('itemBundle')) + '</div>' + (puedeVer() ? '<button class="dlc-b" style="margin-top:.5rem" onclick="dlc.ajusteWip()">' + h(T('adjBtn')) + '</button>' : '') + (keys.some(function (pn) { return res[pn].p3tr > 0; }) ? '<div class="dlc-mut" style="margin-top:.3rem">↗ ' + h(T('trNota')) + '</div>' : '');
+    html += '</tbody></table></div><div class="dlc-mut">' + h(T('itemBundle')) + '</div>' + (keys.some(function (pn) { return res[pn].p3tr > 0; }) ? '<div class="dlc-mut" style="margin-top:.3rem">↗ ' + h(T('trNota')) + '</div>' : '');
 
     // detalle por bundle GH90: mismas columnas y nombres que las tarjetas del recorrido (el renglón Total de cada cable cuadra con ellas)
     if (st.p4.ok) {
@@ -5434,6 +5443,12 @@ window.generarReporteFecha = generarReporteFecha;
     // seguridad (solo admin)
     if (esAdmin()) {
       html += '<details class="dlc-det"><summary>⚙️ ' + h(T('cfgIni')) + '</summary>';
+      html += '<div class="sh">' + h(T('pcT')) + '</div><div class="card dlc-form" style="grid-template-columns:1fr">' +
+        '<div class="dlc-mut">' + h(T('pcNota')) + '</div>' +
+        PARTES.map(function (p) { var base = PARTES_BASE.indexOf(p.pn) >= 0; return '<div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:.35rem 0;border-bottom:1px solid var(--border,#333)"><b style="font-size:1.05em">' + chip(p.color) + h(p.pn) + '</b><span class="dlc-mut">' + h(colorTxt(p.color)) + '</span>' + (base ? '<span class="dlc-pill ok">' + h(T('pcBase')) + '</span>' : '<button class="dlc-b2" onclick="dlc.parteQuitar(\'' + p.pn + '\')">🗑 ' + h(T('pcDel')) + '</button>') + '</div>'; }).join('') +
+        '<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:end;margin-top:.5rem"><label style="flex:2;min-width:180px">' + h(T('pcPn')) + '<input id="dlc-pc-pn" class="dlc-in" style="width:100%;text-transform:uppercase" placeholder="GH39-02203A"></label>' +
+        '<label style="flex:1;min-width:130px">' + h(T('pcColor')) + '<select id="dlc-pc-col" class="dlc-in" style="width:100%"><option value=""></option><option value="black">' + h(T('black')) + '</option><option value="white">' + h(T('white')) + '</option><option value="gray">' + h(T('gray')) + '</option></select></label>' +
+        '<button class="dlc-b" onclick="dlc.parteAgregar()">' + h(T('pcAdd')) + '</button></div></div>';
       html += '<div class="card dlc-form" style="grid-template-columns:1fr"><div>' + h(T('samTog')) + ': <b style="color:' + (SAMSUNG_ON ? 'var(--green)' : 'var(--red)') + '">' + h(T(SAMSUNG_ON ? 'samEstOn' : 'samEstOff')) + '</b></div><button class="dlc-b" onclick="dlc.toggleSamsung()">' + h(T(SAMSUNG_ON ? 'samBtnOff' : 'samBtnOn')) + '</button></div>';
       if (SAMSUNG_ON) {
       html += '<div class="sh">' + h(T('samsungT')) + '</div><div class="card dlc-form" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">' +
@@ -5641,52 +5656,27 @@ window.generarReporteFecha = generarReporteFecha;
   }
 
 
-  // v54: agregar / quitar cable a granel en WIP P3 (con motivo y contraseña de Cable DLC)
-  function ajusteWip() {
-    if (!puedeVer()) { say(T('sinPermiso')); return; }
-    if (Date.now() >= st.ok) { bloquear(); return; }
-    extender();
-    var res = calcular(st.movs, imsStock(), hoyISO(), st.p4, imsSalidas()), sel = { pn: '', sg: 0 };
-    var o = document.createElement('div');
-    o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.72);z-index:99998;display:flex;align-items:center;justify-content:center;overflow:auto';
-    var bx = 'flex:1;min-width:120px;padding:14px 10px;border-radius:12px;border:2px solid var(--border2,#555);background:transparent;color:inherit;font-size:15px;font-weight:700;cursor:pointer';
-    o.innerHTML = '<div class="card" style="max-width:440px;width:94%;padding:16px"><b>± ' + h(T('adjT')) + '</b><div class="dlc-mut" style="margin:6px 0 10px">' + h(T('adjNota')) + '</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap" id="dlc-aj-pn">' + PARTES.map(function (p) { return '<button data-pn="' + p.pn + '" style="' + bx + '">' + chip(colorDe(p.pn)) + h(p.pn) + '<br><span class="dlc-mut">' + h(colorTxt(colorDe(p.pn))) + ' · ' + h(T('adjAct')) + ': ' + n(res[p.pn].p3wip.item) + '</span></button>'; }).join('') + '</div>' +
-      '<div style="display:flex;gap:8px;margin:10px 0" id="dlc-aj-sg"><button data-sg="1" style="' + bx + '">' + h(T('adjMas')) + '</button><button data-sg="-1" style="' + bx + '">' + h(T('adjMenos')) + '</button></div>' +
-      '<input id="dlc-aj-q" type="number" min="1" inputmode="numeric" class="dlc-in" style="width:100%;font-size:18px" placeholder="' + h(T('cant')) + '">' +
-      '<input id="dlc-aj-m" class="dlc-in" style="width:100%;margin-top:8px" placeholder="' + h(T('motivo')) + '">' +
-      '<div id="dlc-aj-r" style="margin:8px 0;font-weight:700;min-height:1.3em"></div>' +
-      '<button class="dlc-b" id="dlc-aj-ok">' + h(T('registrar')) + '</button> <button class="dlc-b2" id="dlc-aj-no">' + h(T('qrCancelar')) + '</button></div>';
-    document.body.appendChild(o);
-    function marcar(cont, attr, v) { cont.querySelectorAll('button').forEach(function (b) { var on = b.getAttribute(attr) === String(v); b.style.borderColor = on ? '#4285f4' : ''; b.style.background = on ? 'rgba(66,133,244,.18)' : 'transparent'; }); }
-    function resumen() {
-      var q = parseInt(val('dlc-aj-q'), 10) || 0, r2 = o.querySelector('#dlc-aj-r');
-      if (!sel.pn || !sel.sg || q <= 0) { r2.textContent = ''; return; }
-      var act = res[sel.pn].p3wip.item; r2.textContent = T('adjAct') + ': ' + n(act) + '  →  ' + T('adjQueda') + ': ' + n(act + sel.sg * q);
-    }
-    var cp = o.querySelector('#dlc-aj-pn'), cs = o.querySelector('#dlc-aj-sg');
-    cp.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; sel.pn = b.getAttribute('data-pn'); marcar(cp, 'data-pn', sel.pn); resumen(); };
-    cs.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; sel.sg = Number(b.getAttribute('data-sg')); marcar(cs, 'data-sg', sel.sg); resumen(); };
-    o.querySelector('#dlc-aj-q').oninput = resumen;
-    o.querySelector('#dlc-aj-no').onclick = function () { o.remove(); };
-    var guardando = false;
-    o.querySelector('#dlc-aj-ok').onclick = async function () {
-      if (guardando) return;
-      var q = parseInt(val('dlc-aj-q'), 10) || 0, mot = val('dlc-aj-m').trim();
-      if (!sel.pn || !sel.sg || q <= 0 || !mot) { say(T('adjFalta')); return; }
-      var act = res[sel.pn].p3wip.item;
-      if (sel.sg < 0 && q > Math.max(0, act)) { say(T('adjNeg', { n: n(Math.max(0, act)) })); return; }
-      o.style.display = 'none';
-      if (!(await pedirPw(T('adjPw')))) { o.style.display = 'flex'; return; }
-      guardando = true;
-      try {
-        var ref = await refAuto('ADJ'), qty = sel.sg * q;
-        var m = { tipo: 'ADJ', pn: sel.pn, color: colorDe(sel.pn), qty: qty, loc: 'p3wip', kind: 'item', ref: ref, nota: mot, wip_antes: act, usuario: user.name, rol: user.role, fecha: new Date().toISOString(), app: 'IMS P3' };
-        var d = await db.collection(COL_MOV).add(m); m.id = d.id; st.movs.unshift(m);
-        audit('AJUSTE_WIP_P3', sel.pn + ' ' + (qty > 0 ? '+' : '') + qty + ' · ' + mot);
-        o.remove(); say(T('adjOk'), true); pintar();
-      } catch (e) { guardando = false; o.style.display = 'flex'; say(T('err') + e.message); console.error(e); }
-    };
+  // v54: agregar / quitar números de parte de cable bajo control (solo Admin + contraseña de Cable DLC)
+  async function guardarPartes(lista, txt) {
+    if (!(await pedirPw(T('pcPw')))) return false;
+    await db.collection(COL_CFG).doc('partes').set({ lista: lista, updated_by: user.name, updated_at: new Date().toISOString() });
+    audit('DLC_PARTES', txt); aplicarPartes(lista); say(T('pcOk'), true); st.cargado = false; pintar(); return true;
+  }
+  async function parteAgregar() {
+    if (!esAdmin()) { say(T('soloAdmin')); return; }
+    var pn = String(val('dlc-pc-pn')).trim().toUpperCase().replace(/\s+/g, ''), col = val('dlc-pc-col');
+    if (!/^[A-Z0-9]{4}-?[A-Z0-9]{5,7}$/.test(pn) || !col) { say(T('pcMal')); return; }
+    if (pn.indexOf('-') < 0) pn = pn.slice(0, 4) + '-' + pn.slice(4);
+    if (PARTES.some(function (p) { return nk(p.pn) === nk(pn); })) { say(T('pcYa')); return; }
+    var lista = PARTES_EXTRA.filter(function (x) { return nk(x.pn) !== nk(pn); }).concat([{ pn: pn, color: col, activo: true, por: user.name, at: new Date().toISOString() }]);
+    try { await guardarPartes(lista, 'agregar ' + pn + ' (' + col + ')'); } catch (e) { say(T('err') + e.message); }
+  }
+  async function parteQuitar(pn) {
+    if (!esAdmin()) { say(T('soloAdmin')); return; }
+    if (PARTES_BASE.indexOf(pn) >= 0) return;
+    if (!confirm(T('pcConfDel', { p: pn }))) return;
+    var lista = PARTES_EXTRA.map(function (x) { return x.pn === pn ? Object.assign({}, x, { activo: false, quitado_por: user.name, quitado_at: new Date().toISOString() }) : x; });
+    try { await guardarPartes(lista, 'quitar ' + pn); } catch (e) { say(T('err') + e.message); }
   }
 
   // llena el saldo inicial con el WIP P3 del último reporte de Samsung (el usuario lo revisa y confirma)
@@ -6152,7 +6142,7 @@ window.generarReporteFecha = generarReporteFecha;
       '.dlc-b2{background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer}' +
       '.dlc-in{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;font-family:inherit;outline:none}.dlc-in:focus{border-color:var(--accent)}' +
       '.dlc-filtro{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.7rem}.dlc-f{background:var(--bg3);color:var(--text2);border:1px solid var(--border2);border-radius:18px;padding:7px 13px;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.dlc-f.on{background:rgba(77,166,255,.14);border-color:var(--accent);color:var(--accent)}' +
-      '.dlc-chip{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #8a97b8}.dlc-chip.k{background:#000;border-color:#8a97b8}.dlc-chip.w{background:#fff;border-color:#8a97b8}' +
+      '.dlc-chip{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #8a97b8}.dlc-chip.k{background:#000;border-color:#8a97b8}.dlc-chip.w{background:#fff;border-color:#8a97b8}.dlc-chip.g{background:#8a8f99;border-color:#8a97b8}' +
       '.dlc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-bottom:.8rem}' +
       '.dlc-rt{overflow-x:auto;padding-bottom:.3rem}.dlc-g{display:grid;grid-template-columns:repeat(8,minmax(150px,1fr) 46px) minmax(150px,1fr);row-gap:.35rem;align-items:stretch;min-width:1650px}.dlc-ar{align-self:center;justify-self:center;color:var(--red);display:flex}.dlc-arw{width:40px;height:24px}.dlc-arw2{width:34px;height:34px;color:var(--red);flex:0 0 auto}.dlc-p3{display:flex;align-items:center;justify-content:space-between;gap:.6rem;border:2px dashed var(--red);border-top:none;border-radius:0 0 12px 12px;padding:.3rem .7rem;color:var(--text2);font-size:13px}.dlc-p3 b{color:var(--red);letter-spacing:.06em;font-size:12px}' +
       '.dlc-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.6rem}.dlc-node{background:var(--bg2);border:1px solid var(--border);border-top:3px solid var(--accent);border-radius:12px;padding:.8rem}.dlc-node.qr{border-top-color:var(--red)}' +
@@ -6682,9 +6672,9 @@ window.generarReporteFecha = generarReporteFecha;
     return prefijo + String(max + 1).padStart(3, '0');
   }
   // lote QR: DLC-AAMMDD-C-NNN (C = N negro / B blanco)
-  async function nuevoLoteAuto(pn) { return siguiente('DLC-' + ymdLocal() + '-' + (colorDe(pn) === 'black' ? 'N' : 'B') + '-', 'lote'); }
+  async function nuevoLoteAuto(pn) { return siguiente('DLC-' + ymdLocal() + '-' + ({ black: 'N', white: 'B' }[colorDe(pn)] || 'G') + '-', 'lote'); }
   // referencia de movimiento: TIPO-AAMMDD-NNN (GI salida de almacén a WIP, GR entrada de cable devuelto, MER merma)
-  var REF_PREF = { ISSUE: 'GI', RETURN: 'GR', LOSS: 'MER', ADJ: 'AJ' };
+  var REF_PREF = { ISSUE: 'GI', RETURN: 'GR', LOSS: 'MER' };
   async function refAuto(tipo) { return siguiente((REF_PREF[tipo] || tipo) + '-' + ymdLocal() + '-', 'ref'); }
   function qrTexto(l) { return 'DLC|' + l.lote + '|' + l.pn + '|' + l.qty; }
 
@@ -6875,7 +6865,7 @@ window.generarReporteFecha = generarReporteFecha;
   function embAbrir() { var p = el('dlc-e-form'); if (p) p.style.display = p.style.display === 'none' ? 'block' : 'none'; }
   function embPick(pn) {
     var i = el('dlc-e-pn'); if (!i) return; i.value = pn;
-    PARTES.forEach(function (p) { var t = el('dlc-e-t-' + p.color); if (t) t.classList.toggle('on', p.pn === pn); });
+    PARTES.forEach(function (p) { var t = el('dlc-e-t-' + nk(p.pn)); if (t) t.classList.toggle('on', p.pn === pn); });
   }
   async function embRegistrar() {
     var pn = val('dlc-e-pn'), qty = parseInt(val('dlc-e-qty'), 10) || 0, hawb = val('dlc-e-hawb').trim().toUpperCase(), cont = val('dlc-e-cont').trim().toUpperCase();
@@ -6909,7 +6899,7 @@ window.generarReporteFecha = generarReporteFecha;
       '<div class="dq-g"><button class="dq-t" onclick="dlc.embAbrir()"><div class="ic">🚢</div><b>' + h(T('embBtn0')) + '</b><small>' + h(T('embSub')) + '</small></button>' +
       '<div class="dq-t" style="cursor:default"><div class="ic">🚛</div><b>' + h(T('embTrans')) + '</b><div class="n">' + n(tq) + '</div><small>' + tr.length + ' ' + h(T('embEmb')) + ' · ' + n(tt) + ' ' + h(T('embTar')) + ' · ' + n(tp) + ' ' + h(T('embPeso')) + '</small></div></div>' +
       '<div id="dlc-e-form" class="card dlc-form" style="display:none;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">' +
-      '<div class="dq-g" style="grid-column:1/-1;margin:0">' + PARTES.map(function (p, ix) { return '<button type="button" id="dlc-e-t-' + p.color + '" class="dq-t' + (ix === 0 ? ' on' : '') + '" onclick="dlc.embPick(\'' + p.pn + '\')"><div class="ic">' + (p.color === 'black' ? '⚫' : '⚪') + '</div><b>' + h(colorTxt(p.color)) + '</b><small>' + p.pn + '</small></button>'; }).join('') + '</div>' +
+      '<div class="dq-g" style="grid-column:1/-1;margin:0">' + PARTES.map(function (p, ix) { return '<button type="button" id="dlc-e-t-' + nk(p.pn) + '" class="dq-t' + (ix === 0 ? ' on' : '') + '" onclick="dlc.embPick(\'' + p.pn + '\')"><div class="ic">' + (p.color === 'black' ? '⚫' : '⚪') + '</div><b>' + h(colorTxt(p.color)) + '</b><small>' + p.pn + '</small></button>'; }).join('') + '</div>' +
       '<input type="hidden" id="dlc-e-pn" value="' + PARTES[0].pn + '">' +
       [['vend', 'embProv', 'text'], ['qty', 'embCant', 'number'], ['hawb', 'embHawb', 'text'], ['cont', 'embCont', 'text'], ['po', 'embPo', 'text'], ['precio', 'embPrecio', 'number'], ['tar', 'embTarimas', 'number'], ['peso', 'embPesoL', 'number'], ['gi', 'embGI', 'text'], ['nota', 'embNotaL', 'text']].map(function (f) {
         return '<label>' + h(T(f[1])) + '<input id="dlc-e-' + f[0] + '" class="dlc-in" type="' + f[2] + '"' + (f[2] === 'number' ? ' min="0" step="any" inputmode="decimal"' : '') + '></label>'; }).join('') +
@@ -6953,7 +6943,7 @@ window.generarReporteFecha = generarReporteFecha;
   function qrAbrir() { var p = el('dlc-q-arm'); if (p) { p.style.display = p.style.display === 'none' ? 'block' : 'none'; if (p.style.display === 'block') qrPlanSel(); } }
   function qrPartePick(pn) {
     var i = el('dlc-q-pn'); if (!i) return; i.value = pn;
-    PARTES.forEach(function (p) { var t = el('dlc-q-t-' + p.color); if (t) t.classList.toggle('on', p.pn === pn); });
+    PARTES.forEach(function (p) { var t = el('dlc-q-t-' + nk(p.pn)); if (t) t.classList.toggle('on', p.pn === pn); });
   }
   function etapaLista() {
     if (etapaAb) {
@@ -6986,7 +6976,7 @@ window.generarReporteFecha = generarReporteFecha;
       '<div id="dlc-q-arm" class="card dlc-form" style="display:none">' +
       '<label style="grid-column:1/-1">' + h(T('plPara')) + '<select id="dlc-q-plan" class="dlc-in" onchange="dlc.qrPlanSel()"><option value="">' + h(T('plManual')) + '</option>' +
       ((st.plan && st.plan.items) || []).map(function (i, ix) { return '<option value="' + ix + '"' + (ix === primero ? ' selected' : '') + '>' + h(i.maq + ' · ' + i.gh + ' · ' + i.modelo + ' · ' + fEnv(i.fecha) + ' · ' + n(i.pend) + ' → ' + i.pn + ' ' + colorTxt(colorDe(i.pn))) + '</option>'; }).join('') + '</select></label>' +
-      '<div class="dq-g" id="dlc-q-parts" style="grid-column:1/-1;margin:0">' + PARTES.map(function (p, ix) { return '<button type="button" id="dlc-q-t-' + p.color + '" class="dq-t' + (ix === 0 ? ' on' : '') + '" onclick="dlc.qrPartePick(\'' + p.pn + '\')"><div class="ic">' + (p.color === 'black' ? '⚫' : '⚪') + '</div><b>' + h(colorTxt(p.color)) + '</b><small>' + p.pn + '</small><div class="n">' + n(rr[p.pn].p3wip.item) + '</div><small>' + h(T('lWip3')) + '</small></button>'; }).join('') + '</div>' +
+      '<div class="dq-g" id="dlc-q-parts" style="grid-column:1/-1;margin:0">' + PARTES.map(function (p, ix) { return '<button type="button" id="dlc-q-t-' + nk(p.pn) + '" class="dq-t' + (ix === 0 ? ' on' : '') + '" onclick="dlc.qrPartePick(\'' + p.pn + '\')"><div class="ic">' + (p.color === 'black' ? '⚫' : '⚪') + '</div><b>' + h(colorTxt(p.color)) + '</b><small>' + p.pn + '</small><div class="n">' + n(rr[p.pn].p3wip.item) + '</div><small>' + h(T('lWip3')) + '</small></button>'; }).join('') + '</div>' +
       '<div id="dlc-q-bomnote" class="dlc-mut" style="grid-column:1/-1"></div><input type="hidden" id="dlc-q-pn" value="' + PARTES[0].pn + '">' +
       '<label style="grid-column:1/-1">' + h(T('qrPiezas')) + '<input id="dlc-q-qty" class="dlc-in" type="number" min="1" inputmode="numeric" style="font-size:20px"></label>' +
       '<button class="dlc-b" style="grid-column:1/-1;font-size:16px;padding:14px" onclick="dlc.qrEnsamblar()">' + h(T('qrAsBtn')) + '</button></div>' +
@@ -7002,7 +6992,7 @@ window.generarReporteFecha = generarReporteFecha;
   W.dlc = {
     crearPrimera: crearPrimera, desbloquear: desbloquear, bloquear: function () { bloquear(false); },
     refrescar: function () { st.cargado = false; pintar(); }, filtrar: function (f) { st.filtro = f; pintar(); },
-    registrar: registrar, anular: anular, ajustar: ajustar, eliminar: eliminar, eliminarSel: eliminarSel, selTodos: selTodos, saldoInicial: saldoInicial, ajusteWip: ajusteWip, arranqueGuardar: arranqueGuardar, toggleSamsung: toggleSamsung, guardarSamsung: guardarSamsung, mapGuardar: mapGuardar, mapQuitar: mapQuitar, cambiarPw: cambiarPw, excel: excel, enviar: enviar, destinatarios: destinatarios, cambioTipo: cambioTipo,
+    registrar: registrar, anular: anular, ajustar: ajustar, eliminar: eliminar, eliminarSel: eliminarSel, selTodos: selTodos, saldoInicial: saldoInicial, parteAgregar: parteAgregar, parteQuitar: parteQuitar, arranqueGuardar: arranqueGuardar, toggleSamsung: toggleSamsung, guardarSamsung: guardarSamsung, mapGuardar: mapGuardar, mapQuitar: mapQuitar, cambiarPw: cambiarPw, excel: excel, enviar: enviar, destinatarios: destinatarios, cambioTipo: cambioTipo,
     qrEnsamblar: qrEnsamblar, qrPlanSel: qrPlanSel, qrEscanear: qrEscanear, qrAbrir: qrAbrir, qrAjAbrir: qrAjAbrir, plegarTodo: plegarTodo, embAbrir: embAbrir, embPick: embPick, embRegistrar: embRegistrar, embGuardarGI: embGuardarGI, embRecibir: embRecibir, usarWipSamsung: usarWipSamsung, etapaAbrir: etapaAbrir, tipoPick: tipoPick, fPartePick: fPartePick, qrPartePick: qrPartePick, qrEtiqueta: etiquetaLote, qrConfirmar: qrConfirmar, qrCancelar: qrCancelar, qrCerrar: qrCerrar,
     imprimirSurtido: imprimirSurtido, surtirReq: surtirReq, devolverReq: devolverReq, cancelarGI: cancelarGI, fpAbrir: fpAbrir, fpCrear: fpCrear, fpCancelar: fpCancelar, histReq: histReq, recFiltro: recFiltro, recImprimir: recImprimir, recDiaTodos: recDiaTodos,
     _calcular: calcular
