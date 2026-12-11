@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261211f";
+var APP_VERSION = "20261211g";
 (function(){
   try{
     var key = 'ims_p3_version';
@@ -4714,7 +4714,7 @@ window.generarReporteFecha = generarReporteFecha;
   function colorDesc(d) { d = String(d || '').toUpperCase(); return /BLACK|NEGRO|BLK/.test(d) ? 'black' : /WHITE|BLANCO|WHT/.test(d) ? 'white' : 'gray'; }
   // solo cables DLC: familia GH39 con CABLE / DLC en la descripción
   function esCableDLC(pn) { return /^GH39/.test(String(pn || '').toUpperCase().replace(/[^A-Z0-9]/g, '')); }   // v55: todo GH39 del BOM es cable DLC
-  var APP_VER = 'v11dic-1440';   // versión visible en el encabezado: se actualiza en cada entrega
+  var APP_VER = 'v11dic-1445';   // versión visible en el encabezado: se actualiza en cada entrega
   var LOCS = ['p3wh', 'p3wip', 'p3bt', 'p4ims', 'p4wip', 'p4pk', 'p3fl'];   // v49: sin 'Pre-Kit P3 (Almacén)': el pre-kit de P3 nunca pasa por el IMS P3 como bundle   // p3fl: pallets de P3 en ShipQR sin embarcar (Pre-Kit P3 Piso)
   var COL_MOV = 'dlc_cable_mov', COL_AUD = 'dlc_cable_auditoria', COL_CFG = 'dlc_cable_config';
   var IDLE_MS = 10 * 60 * 1000, MAX_FAILS = 5, LOCK_MIN = 5, PEND_H = 8;
@@ -5690,8 +5690,8 @@ window.generarReporteFecha = generarReporteFecha;
     var opts = Object.keys(bc).sort().filter(function (pn) { return ya.indexOf(nk(pn)) < 0; });
     var extra = PARTES.filter(function (p) { return PARTES_BASE.indexOf(p.pn) < 0; });
     return '<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.6rem">' +
-      (opts.length ? '<select id="dlc-pc-pn" class="dlc-in" style="min-width:260px;max-width:100%"><option value="">' + h(T('pcElige')) + '</option>' +
-        opts.map(function (pn) { return '<option value="' + h(pn) + '">' + h(pn) + (bc[pn] ? ' · ' + h(bc[pn]) : '') + '</option>'; }).join('') + '</select>' +
+      (opts.length ? '<select id="dlc-pc-pn" class="dlc-in" style="min-width:260px;max-width:100%;font-size:16px;color-scheme:light dark"><option value="" style="background:#ffffff;color:#0b1220">' + h(T('pcElige')) + '</option>' +
+        opts.map(function (pn) { return '<option value="' + h(pn) + '" style="background:#ffffff;color:#0b1220">' + h(pn) + (bc[pn] ? ' · ' + h(bc[pn]) : '') + '</option>'; }).join('') + '</select>' +
         '<button class="dlc-b" onclick="dlc.parteAgregar()">' + h(T('pcAdd')) + '</button>' : '<span class="dlc-mut">' + h(T('pcSinBom')) + '</span>') +
       extra.map(function (p) { return '<span class="dlc-pill" style="display:inline-flex;align-items:center;gap:.3rem">' + chip(p.color) + h(p.pn) + ' <button class="dlc-b2" style="padding:2px 8px" title="' + h(T('pcDel')) + '" onclick="dlc.parteQuitar(\'' + p.pn + '\')">🗑</button></span>'; }).join('') +
       '</div><div class="dlc-mut" style="margin-top:.3rem">' + h(T('pcCuenta', { n: Object.keys(bc).length })) + (Object.keys(bc).length ? ': ' + h(Object.keys(bc).sort().join(', ')) : '') + (st.p4 && st.p4.bomErr ? ' · ⚠ ' + h(st.p4.bomErr) : '') + '</div>';
