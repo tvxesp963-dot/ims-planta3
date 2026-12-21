@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261211i";
+var APP_VERSION = "20261221a";
 (function(){
   try{
     var key = 'ims_p3_version';
@@ -1379,6 +1379,18 @@ async function reclamarPallet(){
     const pd0=await _conTiempo(ref.get(),8000,null);
     if(pd0 && pd0.exists){
       const p0=pd0.data();
+      // [2026-12-21] Aviso: los pallets de las líneas de Bundle de P3 (B1, B2, Pre kit) son para Planta 4.
+      // Si se escanean aquí entran al inventario de P3 y en P4 siguen pendientes hasta que los escaneen en el IMS P4.
+      const _mq=String(p0.maquina||'').toUpperCase().replace(/[\s_]/g,'-');
+      const _esBundleP4=(p0.planta==='P3') && (['B1','B2','PRE','PRE-KIT','PREKIT'].indexOf(_mq)>=0 || String(p0.destino||'').toUpperCase().indexOf('P4')>=0);
+      if(_esBundleP4 && p0.status!=='RECEIVED' && p0.status!=='VOID'){
+        const _av={
+          es:'⚠ Este pallet de Bundle ('+(p0.maquina||'')+' · '+(p0.parte||'')+' · '+(p0.qty||'')+' pzas) es para PLANTA 4.\n\nSi lo recibes aquí entra al inventario de P3 y en P4 seguirá pendiente hasta que lo escaneen en el IMS P4.\n\n¿Recibirlo en P3 de todos modos?',
+          en:'⚠ This Bundle pallet ('+(p0.maquina||'')+' · '+(p0.parte||'')+' · '+(p0.qty||'')+' pcs) goes to PLANT 4.\n\nIf you receive it here it goes into P3 inventory and stays pending in P4 until it is scanned in IMS P4.\n\nReceive it in P3 anyway?',
+          ko:'⚠ 이 번들 팔레트('+(p0.maquina||'')+' · '+(p0.parte||'')+' · '+(p0.qty||'')+'개)는 4공장용입니다.\n\n여기서 입고하면 P3 재고로 들어가며, P4 IMS에서 스캔할 때까지 P4에서는 미입고로 남습니다.\n\n그래도 P3에 입고하시겠습니까?'
+        };
+        if(!confirm(_av[IMS_LANG]||_av.es)) return {ok:false,msg:(IMS_LANG==='en'?'Not received — the pallet stays pending for Plant 4.':(IMS_LANG==='ko'?'입고하지 않음 — 팔레트는 4공장용으로 대기합니다.':'No se recibió — el pallet sigue pendiente para Planta 4.'))};
+      }
       if(p0.status==='RECEIVED' && p0.recibidoEn==='P3' && !p0.vinculadoManual && p0.recibidoFecha && (Date.now()-Date.parse(p0.recibidoFecha))<86400000){
         const q1=await db.collection('planta3_movimientos').where('pallet','==',scanPallet.id).limit(1).get();
         const q2=q1.empty ? await db.collection('planta3_movimientos').where('ref','==',scanPallet.id).limit(1).get() : q1;
