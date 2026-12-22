@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261221c";
+var APP_VERSION = "20261221d";
 (function(){
   try{
     var key = 'ims_p3_version';
@@ -2954,11 +2954,15 @@ function processQRScan(text){
   let idx=-1;
   // [2026-12-21] Un Bundle (GH90) y su MANUAL BUNDLE (instructivo) comparten N° de parte: un QR que no dice MANUAL nunca entra a la línea MANUAL
   const esMan=x=>/MANUAL/i.test(String(x||'')), okDesc=i=>esMan(desc)||!esMan(i.desc);
+  // [2026-12-21] Regla de nivel (Tavox): el Bundle que se maneja en P4 es el NIVEL 1; el NIVEL 2 (mismo N° de parte, otra descripción) es el
+  // componente para armar el Bundle de P4. Un pallet de Bundle (GH90, etiqueta de línea) solo entra al renglón con SU descripción exacta;
+  // nunca a otro renglón del mismo código (MANUAL BUNDLE, "LIT BUNDLE", etc. = nivel 2).
+  const palletN1 = parts.length>=5 && /^GH90/i.test(pn) && !!desc && !esMan(desc);
   if(desc){
     idx=items.findIndex(i=>nP(i.pn)===nP(pn) && nD(i.desc)===nD(desc));
-    if(idx<0) idx=items.findIndex(i=>nP(i.pn)===nP(pn) && okDesc(i) && nD(i.desc) && nD(desc) && (nD(i.desc).includes(nD(desc))||nD(desc).includes(nD(i.desc))));
-    // Pallet de Bundle sin línea de Bundle en el IMS P3: se crea la línea (stock 0) para que la entrada no caiga en el instructivo
-    if(idx<0 && parts.length>=5 && /^BUNDLE$/i.test(desc) && items.some(i=>nP(i.pn)===nP(pn))){
+    if(idx<0 && !palletN1) idx=items.findIndex(i=>nP(i.pn)===nP(pn) && okDesc(i) && nD(i.desc) && nD(desc) && (nD(i.desc).includes(nD(desc))||nD(desc).includes(nD(i.desc))));
+    // Pallet de Bundle (nivel 1) sin su renglón en el IMS P3: se crea (stock 0) para que la entrada no caiga en el componente de nivel 2
+    if(idx<0 && palletN1){
       const fam=(parts[2]||'').trim()||'GH90', ub='Almacén';
       const ni={pn:pn, desc:desc, familia:fam, inicial:0, precio:0, estatus:'DONE', ubicacion:ub, entradas:0, salidas:0, actual:0,
         historial:[{tipo:'INI', fecha:new Date().toISOString(), qty:0, loc:ub, user:(user&&user.name)||'', ref:'Alta automática · pallet de Bundle '+(parts[4]||'')}]};
@@ -2969,7 +2973,7 @@ function processQRScan(text){
     }
   }
   // Si no encontró con desc, buscar solo por PN (QR viejo sin desc); si el PN tiene varias descripciones, avisar
-  if(idx<0){
+  if(idx<0 && !palletN1){
     idx=items.findIndex(i=>nP(i.pn)===nP(pn) && okDesc(i));
     const variantes=items.filter(i=>nP(i.pn)===nP(pn)).length;
     if(idx>=0 && desc && variantes>1) alert('⚠️ La etiqueta dice "'+desc+'" pero ese PN tiene '+variantes+' variantes en el IMS y ninguna coincide.\n\nSe seleccionó: '+items[idx].desc+'\n\nRevisa que sea la correcta antes de confirmar.');
@@ -2979,7 +2983,7 @@ function processQRScan(text){
     selForMov(idx); aplicarPallet(parts);
     toast('✅ '+items[idx].pn+' · '+items[idx].desc+' encontrado','ok');
   } else {
-    const idx2=items.findIndex(i=>(i.pn.includes(pn)||pn.includes(i.pn)) && okDesc(i));
+    const idx2=palletN1?-1:items.findIndex(i=>(i.pn.includes(pn)||pn.includes(i.pn)) && okDesc(i));
     if(idx2>=0){
       if(!movTipo) initMov('E');
       selForMov(idx2); aplicarPallet(parts);
