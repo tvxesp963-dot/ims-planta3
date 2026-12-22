@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261222g";
+var APP_VERSION = "20261222i";
 (function(){
   try{
     var key = 'ims_p3_version';
@@ -1367,6 +1367,26 @@ async function pushMov(mov, delta, hItem) {
 }
 
 let _reclamoTs=''; // marca de tiempo de la recepción en curso: identifica el movimiento y evita duplicados al reintentar
+/* [2026-12-22] REGLA: una etiqueta se escanea UNA SOLA VEZ por planta (una en IMS P3 y una en IMS P4).
+   Antes, si P3 volvía a escanear un pallet que P4 ya tenía, P4 podía sumarlo otra vez. Si de verdad hay que repetirlo, un admin usa ↩ Revertir. */
+function _yaEscaneadoEn(p, planta){
+  if(!p) return null;
+  if(p.status==='RECEIVED' && p.recibidoEn===planta) return {por:p.recibidoPor||'', fecha:p.recibidoFecha||''};
+  var r=(p.recepciones||[]).filter(function(x){ return x && x.planta===planta; }).pop();
+  return r ? {por:r.por||'', fecha:r.fecha||''} : null;
+}
+function _esDeP3(id,p){ return (p&&p.planta==='P3') || /(^|[-_])P3[-_]/i.test(String(id||'')); }
+function _msgUnaVez(id, planta, r, enP4){
+  var q=[r&&r.por, r&&r.fecha?new Date(r.fecha).toLocaleString():''].filter(Boolean).join(' · ');
+  var T=enP4 ? {
+    es:'El pallet '+id+' ya lo recibió Planta 4'+(q?' ('+q+')':'')+'. No se puede recibir en Planta 3. No se registró nada.\n\nSi el pallet regresó físicamente a P3, un administrador debe usar ↩ Revertir en el IMS P4 antes de escanearlo aquí.',
+    en:'Pallet '+id+' was already received by Plant 4'+(q?' ('+q+')':'')+'. It cannot be received in Plant 3. Nothing was recorded.\n\nIf the pallet physically returned to P3, an administrator must use ↩ Revert in IMS P4 before scanning it here.',
+    ko:'팔레트 '+id+'은(는) 이미 4공장에서 입고되었습니다'+(q?' ('+q+')':'')+'. 3공장에서 입고할 수 없으며 기록된 내용이 없습니다.\n\n팔레트가 실제로 3공장으로 돌아왔다면 관리자가 IMS P4에서 ↩ 되돌리기를 먼저 해야 합니다.' } : {
+    es:'La etiqueta '+id+' ya se escaneó en '+planta+(q?' ('+q+')':'')+'. Cada etiqueta se escanea una sola vez por planta. No se registró nada.',
+    en:'Label '+id+' was already scanned in '+planta+(q?' ('+q+')':'')+'. Each label can be scanned only once per plant. Nothing was recorded.',
+    ko:'라벨 '+id+'은(는) 이미 '+planta+'에서 스캔되었습니다'+(q?' ('+q+')':'')+'. 라벨은 공장별로 한 번만 스캔할 수 있습니다. 기록된 내용이 없습니다.' };
+  return T[IMS_LANG]||T.es;
+}
 let _recepcionPrevia = null; // si el pallet ya venía recibido de otra planta (ej. P3), guarda ese dato por si hay que deshacer
 async function reclamarPallet(){
   if(!scanPallet) return {ok:true};
@@ -1380,13 +1400,14 @@ async function reclamarPallet(){
     if(pd0 && pd0.exists){
       const p0=pd0.data();
       // [2026-12-21] Flujo de Bundle P3: el primer escaneo es en este IMS P3 (entrada a P3); después P4 lo escanea en su IMS P4.
-      // [2026-12-21] Pallet que YA recibió Planta 4: si se escanea aquí se saca del inventario de P4. Se pide confirmar.
+      // [2026-12-22] Pallet que YA recibió Planta 4: los de P3 (o los que P3 ya escaneó) no se vuelven a recibir aquí. Otros (de P4 / P1) piden confirmar.
       if(p0.status==='RECEIVED' && p0.recibidoEn==='P4'){
-        const _q=(p0.recibidoPor||'')+(p0.recibidoFecha?' · '+new Date(p0.recibidoFecha).toLocaleString():'');
+        if(_esDeP3(scanPallet.id,p0) || _yaEscaneadoEn(p0,'P3')) return {ok:false,msg:_msgUnaVez(scanPallet.id,'IMS P3',_yaEscaneadoEn(p0,'P4'),true)};
+        const _q=(p0.recibidoPor||'')+(p0.recibidoFecha?' · '+new Date(p0.recibidoFecha).toLocaleString():''), _d=scanPallet.id+' · '+(p0.parte||'')+' · '+(p0.qty||'');
         const _av4={
-          es:'⛔ Este pallet ('+scanPallet.id+' · '+(p0.parte||'')+' · '+(p0.qty||'')+' pzas) YA LO RECIBIÓ PLANTA 4 ('+_q+').\n\nSi lo recibes aquí se SACA del inventario de P4 y pasa a P3.\n\n¿Seguro que el pallet regresó físicamente a Planta 3?',
-          en:'⛔ This pallet ('+scanPallet.id+' · '+(p0.parte||'')+' · '+(p0.qty||'')+' pcs) WAS ALREADY RECEIVED BY PLANT 4 ('+_q+').\n\nIf you receive it here it is REMOVED from P4 inventory and moved to P3.\n\nAre you sure the pallet physically came back to Plant 3?',
-          ko:'⛔ 이 팔레트('+scanPallet.id+' · '+(p0.parte||'')+' · '+(p0.qty||'')+'개)는 이미 4공장에서 입고되었습니다 ('+_q+').\n\n여기서 입고하면 P4 재고에서 빠지고 P3로 이동합니다.\n\n팔레트가 실제로 3공장에 돌아왔습니까?'
+          es:'⚠️ Este pallet ('+_d+' pzas) ya lo recibió Planta 4 ('+_q+').\n\nAquí se registrará la entrada a P3, pero NO se descuenta solo del IMS P4: hay que hacer la salida allá.\n\n¿El pallet ya está físicamente en Planta 3?',
+          en:'⚠️ This pallet ('+_d+' pcs) was already received by Plant 4 ('+_q+').\n\nThe entry to P3 will be recorded here, but it is NOT deducted automatically from IMS P4: the removal must be done there.\n\nIs the pallet physically in Plant 3 now?',
+          ko:'⚠️ 이 팔레트('+_d+'개)는 이미 4공장에서 입고되었습니다 ('+_q+').\n\n여기에는 P3 입고만 기록되며 IMS P4 재고에서는 자동으로 차감되지 않습니다. IMS P4에서 별도로 출고 처리해야 합니다.\n\n팔레트가 현재 3공장에 있습니까?'
         };
         if(!confirm(_av4[IMS_LANG]||_av4.es)) return {ok:false,msg:(IMS_LANG==='en'?'Not received — the pallet stays in Plant 4.':(IMS_LANG==='ko'?'입고하지 않음 — 팔레트는 4공장에 남습니다.':'No se recibió — el pallet sigue en Planta 4.'))};
       }
@@ -1406,6 +1427,8 @@ async function reclamarPallet(){
         if(st==='RECEIVED' && d.data().recibidoEn && d.data().recibidoEn!=='P3'){
           // Ya lo recibió otra planta (ej. P3) y ahora llega a P4: es una segunda entrada válida, se conserva el historial
           const dd=d.data();
+          if(dd.recibidoEn==='P4' && _esDeP3(scanPallet.id,dd)) return {ok:false,msg:_msgUnaVez(scanPallet.id,'IMS P3',_yaEscaneadoEn(dd,'P4'),true)};
+          const ya=_yaEscaneadoEn(dd,'P3'); if(ya) return {ok:false,msg:_msgUnaVez(scanPallet.id,'IMS P3',ya)};
           const hist=(dd.recepciones||[]).concat([{planta:dd.recibidoEn, por:dd.recibidoPor||'', fecha:dd.recibidoFecha||''}]);
           _recepcionPrevia={id:scanPallet.id, recibidoEn:dd.recibidoEn, recibidoPor:dd.recibidoPor||'', recibidoFecha:dd.recibidoFecha||'', recepciones:dd.recepciones||[]};
           tx.update(ref,{status:'RECEIVED',recibidoEn:'P3',recibidoPor:por,recibidoFecha:ahora,recepciones:hist});
@@ -2927,6 +2950,7 @@ async function aplicarPallet(parts){
     if(d.exists){
       var p=d.data();
       if(p.status==='RECEIVED' && !(p.recibidoEn && p.recibidoEn!=='P3')) toast('⚠️ Pallet '+id+' YA fue recibido ('+(p.recibidoEn||'')+')','err');
+      else if(p.status==='RECEIVED' && p.recibidoEn==='P4' && (_esDeP3(id,p)||_yaEscaneadoEn(p,'P3'))) toast('⛔ '+_msgUnaVez(id,'IMS P3',_yaEscaneadoEn(p,'P4'),true),'err');
       else if(p.status==='RECEIVED') toast('📦 Pallet recibido antes en '+p.recibidoEn+': se registrará como entrada a P3','info');
       else if(p.status==='VOID') toast('⚠️ Pallet '+id+' está ANULADO','err');
       else if(destPallet(p)&&destPallet(p)!==PALLET_DEST) toast('⚠️ Este pallet es para '+destPallet(p),'err');
@@ -4741,7 +4765,7 @@ window.generarReporteFecha = generarReporteFecha;
   function colorDesc(d) { d = String(d || '').toUpperCase(); return /BLACK|NEGRO|BLK/.test(d) ? 'black' : /WHITE|BLANCO|WHT/.test(d) ? 'white' : 'gray'; }
   // solo cables DLC: familia GH39 con CABLE / DLC en la descripción
   function esCableDLC(pn) { return /^GH39/.test(String(pn || '').toUpperCase().replace(/[^A-Z0-9]/g, '')); }   // v55: todo GH39 del BOM es cable DLC
-  var APP_VER = 'v22dic-DETALLE';   // versión visible en el encabezado: se actualiza en cada entrega
+  var APP_VER = 'v22dic-UNAVEZ';   // versión visible en el encabezado: se actualiza en cada entrega
   var LOCS = ['p3wh', 'p3wip', 'p3bt', 'p4ims', 'p4wip', 'p4pk', 'p3fl'];   // v49: sin 'Pre-Kit P3 (Almacén)': el pre-kit de P3 nunca pasa por el IMS P3 como bundle   // p3fl: pallets de P3 en ShipQR sin embarcar (Pre-Kit P3 Piso)
   var COL_MOV = 'dlc_cable_mov', COL_AUD = 'dlc_cable_auditoria', COL_CFG = 'dlc_cable_config';
   var IDLE_MS = 10 * 60 * 1000, MAX_FAILS = 5, LOCK_MIN = 5, PEND_H = 8;
@@ -5782,16 +5806,16 @@ window.generarReporteFecha = generarReporteFecha;
     cmNota: 'Se cuenta 1 pieza por Gift Top, por Bundle y por Pre-Kit. Calidad es captura manual y no mueve el IMS: si la pieza mala sigue en el inventario, haz también el AJUSTE en el IMS para no contarla dos veces.'
   });
   Object.assign(I18N.en, {
-    cmElige: 'Choose a BOM code…', cmBusca: 'Search code, description or model', cmAdd: '＋ Add', cmFoco: 'Top Pad · S952 / S957', cmPin: 'Pin · used in the Bundle', cmResto: 'Other BOM codes', cmDel: 'Remove from control',
-    cmPw: 'Confirm the change of controlled components with the DLC Cable password.', cmMal: 'Choose a code from the list.', cmOk: 'Controlled components updated', cmConf: 'Remove {p} from this screen? Inventory does not change.', cmNada: 'No code matches the search.', cmSinFoco: 'No S952 / S957 Top Pad was found in the active BOM or in IMS. Search for it by code in the list.',
-    cm4: 'Quality · defective', cmSA: '{a} loose / {b} assembled', cmSE: '{b} not scanned', cmCab: 'cables', cmAddT: 'Add or remove materials', cmCol: 'Quality (defective)', cdT: 'Pin and Top Pad detail: where each piece is', cdDon: 'Where it is', cdMp: 'Loose raw material · {p} · {u}', cdSinU: 'no location', cdB: 'Inside Bundle {g}', cdG: 'Assembled in Gift Top {g}', cdK: 'Assembled Pre-Kit {g}', cdC: 'Quality (defective)', cdCero: 'No pieces in any location.', cdPal: 'Produced pallets not scanned', cdPl: 'Pallet', cdMq: 'Machine', cdFe: 'Date', cdDe: 'Contains', cdNota: 'The Total row matches the table above. Only places that have pieces are listed.', cmTabN: 'Pin and Top Pad are not added to the cables. In WIP, “not scanned” = produced pallets the warehouse has not received yet.', cmNoBom: 'Not in the active BOM', cmErr: 'Could not read: ',
-    calQty: 'Quantity', calNota: 'Reason (optional)', calMas: '＋ Add defective', calMenos: '− Remove', calMal: 'Enter a whole quantity greater than 0.', calNoHay: 'Quality only has {n}. You cannot remove more.', calConf: '{s}{q} pcs in Quality for {p}. Confirm?', calOk: 'Quality updated', calUlt: 'Last: {s}{q} · {u} · {f}', c_CALIDAD: 'Quality · defective',
-    cmNota: 'Counted as 1 piece per Gift Top, per Bundle and per Pre-Kit. Quality is a manual entry and does not move IMS: if the defective piece is still in inventory, also make the ADJUSTMENT in IMS so it is not counted twice.'
+    cmElige: 'Choose a BOM code…', cmBusca: 'Search code, description or model', cmAdd: '＋ Add', cmFoco: 'Top Pad · S952 / S957', cmPin: 'Pin · goes in the Bundle', cmResto: 'Other BOM codes', cmDel: 'Stop tracking',
+    cmPw: 'Enter the DLC Cable password to confirm this change.', cmMal: 'Choose a code from the list.', cmOk: 'Tracked materials updated', cmConf: 'Stop tracking {p} on this screen? Inventory will not change.', cmNada: 'No code matches the search.', cmSinFoco: 'No S952 / S957 Top Pad was found in the active BOM or in IMS. Search for it by code in the list.',
+    cm4: 'Quality · NG', cmSA: '{a} raw material / {b} assembled', cmSE: '{b} pending scan', cmCab: 'cables', cmAddT: 'Add or remove materials', cmCol: 'Quality (NG)', cdT: 'Pin and Top Pad: location detail', cdDon: 'Location', cdMp: 'Raw material · {p} · {u}', cdSinU: 'no location assigned', cdB: 'Inside Bundle {g}', cdG: 'Assembled into Gift Top {g}', cdK: 'Assembled into Pre-Kit {g}', cdC: 'Quality (NG)', cdCero: 'No pieces in any location.', cdPal: 'Produced pallets pending scan', cdPl: 'Pallet', cdMq: 'Machine', cdFe: 'Date', cdDe: 'Contains', cdNota: 'The Total row matches the table above. Only locations with pieces are shown.', cmTabN: 'Pin and Top Pad are not included in the cable total. In WIP, “pending scan” = pallets already produced but not yet received by the warehouse.', cmNoBom: 'Not in the active BOM', cmErr: 'Could not read: ',
+    calQty: 'Quantity', calNota: 'Reason (optional)', calMas: '＋ Add NG', calMenos: '− Remove NG', calMal: 'Enter a whole quantity greater than 0.', calNoHay: 'There are only {n} NG pieces in Quality. You cannot remove more than that.', calConf: '{s}{q} NG pcs of {p} in Quality. Confirm?', calOk: 'NG quantity updated', calUlt: 'Last: {s}{q} · {u} · {f}', c_CALIDAD: 'Quality · NG',
+    cmNota: '1 piece is counted per Gift Top, Bundle and Pre-Kit. NG quantity is entered by hand and does not change IMS stock: if the NG pieces are still in IMS stock, post an ADJUSTMENT there too so they are not counted twice.'
   });
   Object.assign(I18N.ko, {
-    cmElige: 'BOM 코드 선택…', cmBusca: '코드, 설명 또는 모델 검색', cmAdd: '＋ 추가', cmFoco: 'Top Pad · S952 / S957', cmPin: '핀 · 번들용', cmResto: '기타 BOM 코드', cmDel: '관리에서 제거',
+    cmElige: 'BOM 코드 선택…', cmBusca: '코드, 설명 또는 모델 검색', cmAdd: '＋ 추가', cmFoco: 'Top Pad · S952 / S957', cmPin: '핀 · 번들에 포함', cmResto: '기타 BOM 코드', cmDel: '관리에서 제거',
     cmPw: 'Cable DLC 비밀번호로 관리 부품 변경을 확인하세요.', cmMal: '목록에서 코드를 선택하세요.', cmOk: '관리 부품이 변경되었습니다', cmConf: '{p}을(를) 이 화면에서 제거할까요? 재고는 변경되지 않습니다.', cmNada: '검색 결과가 없습니다.', cmSinFoco: '현재 BOM과 IMS에서 S952 / S957 Top Pad를 찾을 수 없습니다. 목록에서 코드로 검색하세요.',
-    cm4: '품질 · 불량', cmSA: '{a} 낱개 / {b} 조립', cmSE: '{b} 미스캔', cmCab: '케이블', cmAddT: '자재 추가 또는 제거', cmCol: '품질 (불량)', cdT: '핀 및 Top Pad 상세: 각 부품의 위치', cdDon: '위치', cdMp: '낱개 원자재 · {p} · {u}', cdSinU: '위치 없음', cdB: '번들 {g} 안', cdG: 'Gift Top {g}에 조립됨', cdK: '조립된 프리킷 {g}', cdC: '품질 (불량)', cdCero: '어느 위치에도 부품이 없습니다.', cdPal: '생산 완료, 미스캔 팔레트', cdPl: '팔레트', cdMq: '설비', cdFe: '날짜', cdDe: '내용물', cdNota: '합계 행은 위 표와 일치합니다. 부품이 있는 위치만 표시합니다.', cmTabN: '핀과 Top Pad는 케이블과 합산하지 않습니다. WIP의 «미스캔» = 생산되었으나 창고에서 아직 입고하지 않은 팔레트입니다.', cmNoBom: '현재 BOM에 없음', cmErr: '읽을 수 없음: ',
+    cm4: '품질 · 불량', cmSA: '{a} 원자재 / {b} 조립 완료', cmSE: '{b} 스캔 대기', cmCab: '케이블', cmAddT: '자재 추가 또는 제거', cmCol: '품질 (불량)', cdT: '핀 및 Top Pad 위치 상세', cdDon: '위치', cdMp: '원자재 · {p} · {u}', cdSinU: '위치 미지정', cdB: '번들 {g}에 포함', cdG: 'Gift Top {g}에 조립 완료', cdK: '프리킷 {g}에 조립 완료', cdC: '품질 (불량)', cdCero: '현재 보유 수량이 없습니다.', cdPal: '생산 완료 · 스캔 대기 팔레트', cdPl: '팔레트', cdMq: '설비', cdFe: '날짜', cdDe: '내용물', cdNota: '합계 행은 위 표와 일치합니다. 부품이 있는 위치만 표시합니다.', cmTabN: '핀과 Top Pad는 케이블 합계에 포함되지 않습니다. WIP의 «스캔 대기» = 생산은 완료되었으나 창고에서 아직 입고하지 않은 팔레트입니다.', cmNoBom: '현재 BOM에 없음', cmErr: '읽을 수 없음: ',
     calQty: '수량', calNota: '사유 (선택)', calMas: '＋ 불량 추가', calMenos: '− 출고 처리', calMal: '0보다 큰 정수를 입력하세요.', calNoHay: '품질 불량 수량은 {n}개뿐입니다. 그 이상 출고할 수 없습니다.', calConf: '{p} 품질 불량 {s}{q}개. 확인하시겠습니까?', calOk: '품질 수량이 업데이트되었습니다', calUlt: '최근: {s}{q} · {u} · {f}', c_CALIDAD: '품질 · 불량',
     cmNota: 'Gift Top, 번들, 프리킷 1개당 1개로 계산합니다. 품질은 수동 입력이며 IMS 재고를 변경하지 않습니다. 불량품이 아직 재고에 있으면 중복 계산되지 않도록 IMS에서도 조정하세요.'
   });
