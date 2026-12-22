@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261222d";
+var APP_VERSION = "20261222f";
 (function(){
   try{
     var key = 'ims_p3_version';
@@ -4741,7 +4741,7 @@ window.generarReporteFecha = generarReporteFecha;
   function colorDesc(d) { d = String(d || '').toUpperCase(); return /BLACK|NEGRO|BLK/.test(d) ? 'black' : /WHITE|BLANCO|WHT/.test(d) ? 'white' : 'gray'; }
   // solo cables DLC: familia GH39 con CABLE / DLC en la descripción
   function esCableDLC(pn) { return /^GH39/.test(String(pn || '').toUpperCase().replace(/[^A-Z0-9]/g, '')); }   // v55: todo GH39 del BOM es cable DLC
-  var APP_VER = 'v22dic-TABLA6';   // versión visible en el encabezado: se actualiza en cada entrega
+  var APP_VER = 'v22dic-PLEGAR2';   // versión visible en el encabezado: se actualiza en cada entrega
   var LOCS = ['p3wh', 'p3wip', 'p3bt', 'p4ims', 'p4wip', 'p4pk', 'p3fl'];   // v49: sin 'Pre-Kit P3 (Almacén)': el pre-kit de P3 nunca pasa por el IMS P3 como bundle   // p3fl: pallets de P3 en ShipQR sin embarcar (Pre-Kit P3 Piso)
   var COL_MOV = 'dlc_cable_mov', COL_AUD = 'dlc_cable_auditoria', COL_CFG = 'dlc_cable_config';
   var IDLE_MS = 10 * 60 * 1000, MAX_FAILS = 5, LOCK_MIN = 5, PEND_H = 8;
@@ -5447,7 +5447,7 @@ window.generarReporteFecha = generarReporteFecha;
         (compsHay() ? '<td style="' + bs + '"></td>' : '') + '<td style="' + bs + '"><b>' + n(keys.reduce(function (s2, pn) { return s2 + totalPn(res[pn]); }, 0)) + '</b></td></tr>';
     })();
     html += compsFilas();   // v59: pin y Top Pad en la misma tabla, debajo del total de cables
-    html += '</tbody></table></div><div class="dlc-mut">' + h(T('itemBundle')) + (compsHay() ? ' · ' + h(T('cmTabN')) : '') + '</div>' + (esDuenoPartes() ? partesHtml() : '') + compsHtml() + (keys.some(function (pn) { return res[pn].p3tr > 0; }) ? '<div class="dlc-mut" style="margin-top:.3rem">↗ ' + h(T('trNota')) + '</div>' : '');
+    html += '</tbody></table></div><div class="dlc-mut">' + h(T('itemBundle')) + (compsHay() ? ' · ' + h(T('cmTabN')) : '') + '</div>' + addHtml() + (keys.some(function (pn) { return res[pn].p3tr > 0; }) ? '<div class="dlc-mut" style="margin-top:.3rem">↗ ' + h(T('trNota')) + '</div>' : '');
 
     // detalle por bundle GH90: mismas columnas y nombres que las tarjetas del recorrido (el renglón Total de cada cable cuadra con ellas)
     if (st.p4.ok) {
@@ -5775,21 +5775,21 @@ window.generarReporteFecha = generarReporteFecha;
   Object.assign(I18N.es, {
     cmElige: 'Elige un código del BOM…', cmBusca: 'Buscar código, descripción o modelo', cmAdd: '＋ Agregar', cmFoco: 'Top Pad · S952 / S957', cmPin: 'Pin · va en el Bundle', cmResto: 'Otros códigos del BOM', cmDel: 'Quitar del control',
     cmPw: 'Confirma el cambio de componentes bajo control con la contraseña de Cable DLC.', cmMal: 'Elige un código de la lista.', cmOk: 'Componentes bajo control actualizados', cmConf: '¿Quitar {p} de esta pantalla? No cambia el inventario.', cmNada: 'Ningún código coincide con la búsqueda.', cmSinFoco: 'No encontré un Top Pad de S952 / S957 en el BOM activo ni en el IMS. Búscalo por código en la lista.',
-    cm4: 'Calidad · malo', cmSA: '{a} suelto / {b} ensamblado', cmSE: '{b} sin escanear', cmCab: 'cables', cmCol: 'Calidad (malo)', cmTabN: 'Pin y Top Pad no se suman con los cables. En WIP, «sin escanear» = pallets producidos que almacén aún no recibe.', cmNoBom: 'No está en el BOM activo', cmErr: 'No se pudo leer: ',
+    cm4: 'Calidad · malo', cmSA: '{a} suelto / {b} ensamblado', cmSE: '{b} sin escanear', cmCab: 'cables', cmAddT: 'Agregar o quitar materiales', cmCol: 'Calidad (malo)', cmTabN: 'Pin y Top Pad no se suman con los cables. En WIP, «sin escanear» = pallets producidos que almacén aún no recibe.', cmNoBom: 'No está en el BOM activo', cmErr: 'No se pudo leer: ',
     calQty: 'Cantidad', calNota: 'Motivo (opcional)', calMas: '＋ Agregar malo', calMenos: '− Dar salida', calMal: 'Escribe una cantidad entera mayor a 0.', calNoHay: 'En Calidad solo hay {n}. No se puede dar salida a más.', calConf: '{s}{q} pzas en Calidad de {p}. ¿Confirmar?', calOk: 'Calidad actualizada', calUlt: 'Último: {s}{q} · {u} · {f}', c_CALIDAD: 'Calidad · malo',
     cmNota: 'Se cuenta 1 pieza por Gift Top, por Bundle y por Pre-Kit. Calidad es captura manual y no mueve el IMS: si la pieza mala sigue en el inventario, haz también el AJUSTE en el IMS para no contarla dos veces.'
   });
   Object.assign(I18N.en, {
     cmElige: 'Choose a BOM code…', cmBusca: 'Search code, description or model', cmAdd: '＋ Add', cmFoco: 'Top Pad · S952 / S957', cmPin: 'Pin · used in the Bundle', cmResto: 'Other BOM codes', cmDel: 'Remove from control',
     cmPw: 'Confirm the change of controlled components with the DLC Cable password.', cmMal: 'Choose a code from the list.', cmOk: 'Controlled components updated', cmConf: 'Remove {p} from this screen? Inventory does not change.', cmNada: 'No code matches the search.', cmSinFoco: 'No S952 / S957 Top Pad was found in the active BOM or in IMS. Search for it by code in the list.',
-    cm4: 'Quality · defective', cmSA: '{a} loose / {b} assembled', cmSE: '{b} not scanned', cmCab: 'cables', cmCol: 'Quality (defective)', cmTabN: 'Pin and Top Pad are not added to the cables. In WIP, “not scanned” = produced pallets the warehouse has not received yet.', cmNoBom: 'Not in the active BOM', cmErr: 'Could not read: ',
+    cm4: 'Quality · defective', cmSA: '{a} loose / {b} assembled', cmSE: '{b} not scanned', cmCab: 'cables', cmAddT: 'Add or remove materials', cmCol: 'Quality (defective)', cmTabN: 'Pin and Top Pad are not added to the cables. In WIP, “not scanned” = produced pallets the warehouse has not received yet.', cmNoBom: 'Not in the active BOM', cmErr: 'Could not read: ',
     calQty: 'Quantity', calNota: 'Reason (optional)', calMas: '＋ Add defective', calMenos: '− Remove', calMal: 'Enter a whole quantity greater than 0.', calNoHay: 'Quality only has {n}. You cannot remove more.', calConf: '{s}{q} pcs in Quality for {p}. Confirm?', calOk: 'Quality updated', calUlt: 'Last: {s}{q} · {u} · {f}', c_CALIDAD: 'Quality · defective',
     cmNota: 'Counted as 1 piece per Gift Top, per Bundle and per Pre-Kit. Quality is a manual entry and does not move IMS: if the defective piece is still in inventory, also make the ADJUSTMENT in IMS so it is not counted twice.'
   });
   Object.assign(I18N.ko, {
     cmElige: 'BOM 코드 선택…', cmBusca: '코드, 설명 또는 모델 검색', cmAdd: '＋ 추가', cmFoco: 'Top Pad · S952 / S957', cmPin: '핀 · 번들용', cmResto: '기타 BOM 코드', cmDel: '관리에서 제거',
     cmPw: 'Cable DLC 비밀번호로 관리 부품 변경을 확인하세요.', cmMal: '목록에서 코드를 선택하세요.', cmOk: '관리 부품이 변경되었습니다', cmConf: '{p}을(를) 이 화면에서 제거할까요? 재고는 변경되지 않습니다.', cmNada: '검색 결과가 없습니다.', cmSinFoco: '현재 BOM과 IMS에서 S952 / S957 Top Pad를 찾을 수 없습니다. 목록에서 코드로 검색하세요.',
-    cm4: '품질 · 불량', cmSA: '{a} 낱개 / {b} 조립', cmSE: '{b} 미스캔', cmCab: '케이블', cmCol: '품질 (불량)', cmTabN: '핀과 Top Pad는 케이블과 합산하지 않습니다. WIP의 «미스캔» = 생산되었으나 창고에서 아직 입고하지 않은 팔레트입니다.', cmNoBom: '현재 BOM에 없음', cmErr: '읽을 수 없음: ',
+    cm4: '품질 · 불량', cmSA: '{a} 낱개 / {b} 조립', cmSE: '{b} 미스캔', cmCab: '케이블', cmAddT: '자재 추가 또는 제거', cmCol: '품질 (불량)', cmTabN: '핀과 Top Pad는 케이블과 합산하지 않습니다. WIP의 «미스캔» = 생산되었으나 창고에서 아직 입고하지 않은 팔레트입니다.', cmNoBom: '현재 BOM에 없음', cmErr: '읽을 수 없음: ',
     calQty: '수량', calNota: '사유 (선택)', calMas: '＋ 불량 추가', calMenos: '− 출고 처리', calMal: '0보다 큰 정수를 입력하세요.', calNoHay: '품질 불량 수량은 {n}개뿐입니다. 그 이상 출고할 수 없습니다.', calConf: '{p} 품질 불량 {s}{q}개. 확인하시겠습니까?', calOk: '품질 수량이 업데이트되었습니다', calUlt: '최근: {s}{q} · {u} · {f}', c_CALIDAD: '품질 · 불량',
     cmNota: 'Gift Top, 번들, 프리킷 1개당 1개로 계산합니다. 품질은 수동 입력이며 IMS 재고를 변경하지 않습니다. 불량품이 아직 재고에 있으면 중복 계산되지 않도록 IMS에서도 조정하세요.'
   });
@@ -5886,10 +5886,15 @@ window.generarReporteFecha = generarReporteFecha;
     o.tot = o.cal || 0; Object.keys(C).forEach(function (k) { o.tot += C[k].s + C[k].e; });
     return o;
   }
+  // bloque de agregar / quitar materiales: plegado al entrar; si se deja abierto, se recuerda en este navegador
+  var plg = {}; try { plg = JSON.parse(localStorage.getItem('dlc_plegado') || '{}') || {}; } catch (e) { plg = {}; }
+  function plgGuardar(k, v) { plg[k] = v; try { localStorage.setItem('dlc_plegado', JSON.stringify(plg)); } catch (e) { } }
+  function addHtml() { return esDuenoPartes() ? '<div><details class="dlc-add"' + (plg.add === false ? ' open' : '') + ' ontoggle="dlc.plgAdd(!this.open)" style="margin-top:.6rem"><summary style="cursor:pointer;font-size:13px;font-weight:600;padding:6px 0">＋ ' + h(T('cmAddT')) + '</summary>' + partesHtml() + compsHtml() + '</details></div>' + compsAvisos() : compsAvisos(); }
   // renglones de pin / Top Pad dentro de la tabla "Control por parte y color"
   function compsFilas() {
     if (st.filtro !== 'all') return '';
-    return COMPS.filter(function (x) { return x && x.activo !== false; }).map(function (x) {
+    var act = COMPS.filter(function (x) { return x && x.activo !== false; }); if (!act.length) return '';
+    return act.map(function (x) {
       var o = posicionComp(x), r = o.r, ix = COMPS.indexOf(x), due = esDuenoPartes(), cap = ROLES_ENTRAR.indexOf(user.role) >= 0, bt = ' style="padding:3px 8px;margin-left:6px"', neg = function (v) { return v < 0 ? ' style="color:var(--red)"' : ''; };
       return '<tr><td><b>' + h(r.pn) + '</b><br><span class="dlc-mut">' + h(r.desc) + ' · ' + h(cMods(r.mods)) + (r.fuera ? ' · ' + h(T('cmNoBom')) : '') + '</span>' + (due ? '<button class="dlc-b2"' + bt + ' title="' + h(T('cmDel')) + '" aria-label="' + h(T('cmDel')) + '" onclick="dlc.compQuitar(' + ix + ')">🗑</button>' : '') + '</td>' + LOCS.map(function (l) {
         var q = o.c[l]; if (!q) return '<td><span class="dlc-mut">—</span></td>'; if (o.mal && l !== 'p3wh') return '<td>—</td>';
@@ -5907,8 +5912,11 @@ window.generarReporteFecha = generarReporteFecha;
     if (esDuenoPartes() && !c.noLista) html += '<div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.6rem 0">' +
       '<input id="dlc-cm-q" class="dlc-in" type="search" style="flex:1 1 200px;width:auto;font-size:16px" aria-label="' + h(T('cmBusca')) + '" placeholder="' + h(T('cmBusca')) + '" oninput="dlc.compBuscar()">' +
       '<select id="dlc-cm-pn" class="dlc-in" aria-label="' + h(T('cmElige')) + '" style="flex:2 1 280px;width:auto;min-width:0;max-width:100%;font-size:16px;color-scheme:light dark">' + cOpts('') + '</select>' +
-      '<button class="dlc-b" onclick="dlc.compAgregar()">' + h(T('cmAdd')) + '</button></div>' +
-      ((st.p4 || {}).filas && !Object.keys(cBom()).some(function (k) { return cFoco(cBom()[k]); }) ? '<div class="dlc-al warn">' + h(T('cmSinFoco')) + '</div>' : '');
+      '<button class="dlc-b" onclick="dlc.compAgregar()">' + h(T('cmAdd')) + '</button></div>';
+    return html;
+  }
+  function compsAvisos() {
+    var c = st.comp || {}, html = esDuenoPartes() && !c.noLista && (st.p4 || {}).filas && !Object.keys(cBom()).some(function (k) { return cFoco(cBom()[k]); }) ? '<div class="dlc-al warn">' + h(T('cmSinFoco')) + '</div>' : '';
     (c.err || []).forEach(function (e) { html += '<div class="dlc-al crit">' + h(T('cmErr') + e) + '</div>'; });
     return html;
   }
@@ -7288,7 +7296,7 @@ window.generarReporteFecha = generarReporteFecha;
   W.dlc = {
     crearPrimera: crearPrimera, desbloquear: desbloquear, bloquear: function () { bloquear(false); },
     refrescar: function () { st.cargado = false; pintar(); }, filtrar: function (f) { st.filtro = f; pintar(); },
-    registrar: registrar, anular: anular, ajustar: ajustar, eliminar: eliminar, eliminarSel: eliminarSel, selTodos: selTodos, saldoInicial: saldoInicial, parteAgregar: parteAgregar, compAgregar: compAgregar, compQuitar: compQuitar, compBuscar: compBuscar, calGuardar: calGuardar, calAbrir: calAbrir, calCerrar: calCerrar, parteColor: parteColor, parteQuitar: parteQuitar, arranqueGuardar: arranqueGuardar, toggleSamsung: toggleSamsung, guardarSamsung: guardarSamsung, mapGuardar: mapGuardar, mapQuitar: mapQuitar, cambiarPw: cambiarPw, excel: excel, enviar: enviar, destinatarios: destinatarios, cambioTipo: cambioTipo,
+    registrar: registrar, anular: anular, ajustar: ajustar, eliminar: eliminar, eliminarSel: eliminarSel, selTodos: selTodos, saldoInicial: saldoInicial, parteAgregar: parteAgregar, compAgregar: compAgregar, compQuitar: compQuitar, compBuscar: compBuscar, calGuardar: calGuardar, calAbrir: calAbrir, plgAdd: function (v) { plgGuardar('add', v); }, calCerrar: calCerrar, parteColor: parteColor, parteQuitar: parteQuitar, arranqueGuardar: arranqueGuardar, toggleSamsung: toggleSamsung, guardarSamsung: guardarSamsung, mapGuardar: mapGuardar, mapQuitar: mapQuitar, cambiarPw: cambiarPw, excel: excel, enviar: enviar, destinatarios: destinatarios, cambioTipo: cambioTipo,
     qrEnsamblar: qrEnsamblar, qrPlanSel: qrPlanSel, qrEscanear: qrEscanear, qrAbrir: qrAbrir, qrAjAbrir: qrAjAbrir, plegarTodo: plegarTodo, embAbrir: embAbrir, embPick: embPick, embRegistrar: embRegistrar, embGuardarGI: embGuardarGI, embRecibir: embRecibir, usarWipSamsung: usarWipSamsung, etapaAbrir: etapaAbrir, tipoPick: tipoPick, fPartePick: fPartePick, qrPartePick: qrPartePick, qrEtiqueta: etiquetaLote, qrConfirmar: qrConfirmar, qrCancelar: qrCancelar, qrCerrar: qrCerrar,
     imprimirSurtido: imprimirSurtido, surtirReq: surtirReq, devolverReq: devolverReq, cancelarGI: cancelarGI, fpAbrir: fpAbrir, fpCrear: fpCrear, fpCancelar: fpCancelar, histReq: histReq, recFiltro: recFiltro, recImprimir: recImprimir, recDiaTodos: recDiaTodos,
     _calcular: calcular
