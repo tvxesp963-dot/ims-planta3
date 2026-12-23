@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261222i";
+var APP_VERSION = "20261222j";
 (function(){
   try{
     var key = 'ims_p3_version';
@@ -2644,23 +2644,78 @@ function selForMov(idx) {
 function adjQ(d) { const inp=document.getElementById('mfQty'); inp.value=Math.max(1,(parseInt(inp.value)||0)+d); }
 
 var _movBusy=false;
+/* ══ [2026-12-22] GUARDADO VISIBLE DEL PALLET ══
+   Escanear solo llenaba el formulario: si no daban CONFIRMAR no quedaba nada guardado. Ahora, al escanear una etiqueta de pallet se pone
+   ENTRADA, se pregunta "¿Guardar entrada?" y al final sale en grande ✅ GUARDADO o ❌ NO SE GUARDÓ con el motivo. */
+var _palG=null;
+var TXT_PAL={
+  es:{ver:'Verificando pallet…',gua:'Guardando…',preg:'¿Guardar entrada a {p}?',si:'💾 GUARDAR',no:'Cancelar',edi:'✏️ Cambiar cantidad o ubicación',ok:'✅ GUARDADO',mal:'❌ NO SE GUARDÓ',duda:'⚠️ SIN CONFIRMAR',otro:'📷 Escanear otro',rein:'📷 Escanear de nuevo',cer:'Cerrar',
+      can:'Se canceló. El pallet no se registró.',pz:'pzas',st:'Stock nuevo',ub:'Ubicación',ya:'Ya estaba escaneado en IMS {p}: {q}. No se registra dos veces.',void:'El pallet está ANULADO.',otra:'La etiqueta dice que este pallet es para {d}.',np:'La parte {pn} no existe en el IMS {p}. Un administrador debe darla de alta.',falta:'Falta guardar: revisa los datos y presiona ✓ CONFIRMAR',err:'No se pudo completar el registro. Escanéalo otra vez.',lig:'Se ligó a la entrada que ya existía (sin sumar de nuevo).'},
+  en:{ver:'Checking pallet…',gua:'Saving…',preg:'Save entry to {p}?',si:'💾 SAVE',no:'Cancel',edi:'✏️ Change quantity or location',ok:'✅ SAVED',mal:'❌ NOT SAVED',duda:'⚠️ NOT CONFIRMED',otro:'📷 Scan another',rein:'📷 Scan again',cer:'Close',
+      can:'Cancelled. The pallet was not recorded.',pz:'pcs',st:'New stock',ub:'Location',ya:'Already scanned in IMS {p}: {q}. It is not recorded twice.',void:'The pallet is VOID.',otra:'The label says this pallet is for {d}.',np:'Part {pn} does not exist in IMS {p}. An administrator must add it.',falta:'Not saved yet: check the data and press ✓ CONFIRM',err:'The record could not be completed. Scan it again.',lig:'Linked to the existing entry (not added again).'},
+  ko:{ver:'팔레트 확인 중…',gua:'저장 중…',preg:'{p} 입고를 저장할까요?',si:'💾 저장',no:'취소',edi:'✏️ 수량 또는 위치 변경',ok:'✅ 저장됨',mal:'❌ 저장되지 않음',duda:'⚠️ 저장 미확인',otro:'📷 다음 스캔',rein:'📷 다시 스캔',cer:'닫기',
+      can:'취소되었습니다. 팔레트가 등록되지 않았습니다.',pz:'개',st:'새 재고',ub:'위치',ya:'IMS {p}에서 이미 스캔됨: {q}. 두 번 등록되지 않습니다.',void:'무효 처리된 팔레트입니다.',otra:'라벨에 표시된 목적지: {d}.',np:'부품 {pn}이(가) IMS {p}에 없습니다. 관리자가 등록해야 합니다.',falta:'아직 저장되지 않음: 내용을 확인하고 ✓ 확인을 누르세요',err:'등록을 완료하지 못했습니다. 다시 스캔하세요.',lig:'기존 입고에 연결됨 (다시 합산하지 않음).'}
+};
+function _tPal(k,o){ var s=(TXT_PAL[IMS_LANG]||TXT_PAL.es)[k]||k; o=Object.assign({p:'P3'},o||{}); Object.keys(o).forEach(function(x){ s=s.split('{'+x+'}').join(o[x]); }); return s; }
+function _palCaja(color,titulo,lineas,botones){
+  _palCerrar();
+  var f=document.createElement('div'); f.id='palCaja'; f.style.cssText='position:fixed;inset:0;z-index:100005;background:rgba(0,0,0,.82);display:flex;align-items:center;justify-content:center;padding:16px';
+  var c=document.createElement('div'); c.style.cssText='width:100%;max-width:440px;max-height:92vh;overflow:auto;background:#0d1220;color:#fff;border:3px solid '+color+';border-radius:18px;padding:22px 18px;text-align:center;font-family:inherit';
+  var h=document.createElement('div'); h.style.cssText='font-size:28px;font-weight:800;line-height:1.2;color:'+color; h.textContent=titulo; c.appendChild(h);
+  (lineas||[]).filter(Boolean).forEach(function(l){ var d=document.createElement('div'); d.style.cssText='margin-top:10px;white-space:pre-line;overflow-wrap:anywhere;font-size:'+(l.g||16)+'px;'+(l.b?'font-weight:800;':'')+(l.c?'color:'+l.c+';':''); d.textContent=l.t; c.appendChild(d); });
+  (botones||[]).forEach(function(b){ var x=document.createElement('button'); x.type='button'; x.textContent=b.t; x.style.cssText='display:block;width:100%;margin-top:12px;border-radius:12px;cursor:pointer;'+(b.p?'padding:18px;font-size:21px;font-weight:800;border:none;color:#04140a;background:'+color:'padding:13px;font-size:15px;font-weight:600;border:1px solid #3a4763;color:#fff;background:transparent'); x.onclick=b.f; c.appendChild(x); });
+  f.appendChild(c); document.body.appendChild(f);
+}
+function _palCerrar(){ var f=document.getElementById('palCaja'); if(f) f.remove(); }
+function _palBot(k){ return [{t:_tPal(k),p:k==='otro',f:function(){ _palCerrar(); startScan(); }},{t:_tPal('cer'),f:_palCerrar}]; }
+function _palNo(id,mot){ _palCaja('#ff4d4d',_tPal('mal'),[{t:id,b:1,g:18},{t:mot}],_palBot('rein')); }
+function _palEspera(k){ _palCaja('#4da6ff',_tPal(k),[],[]); }
+// Avisos dentro del guardado: si es un pallet escaneado salen en el cuadro grande; si no, igual que siempre
+function _aviso(t){ if(_palG) _palG.av.push(t); else alert(t); }
+function _avisoE(t){ if(_palG) _palG.av.push(t); else toast(t,'err'); }
+function _palPregunta(av){
+  var it=items[selIdx], p=scanPallet; if(!it||!p) return;
+  if(movTipo!=='E') initMov('E');
+  var pn=it.pn, ds=it.desc, sel=document.getElementById('mfDest');
+  document.getElementById('mfQty').value=p.qty; document.getElementById('mfRef').value=p.id.toUpperCase();
+  _palCaja('#00e676',_tPal('preg'),[{t:pn+' · '+ds,b:1,g:19},{t:p.qty.toLocaleString()+' '+_tPal('pz'),b:1,g:34},{t:p.id},{t:_tPal('ub')+': '+sel.value,c:'#8b96a8',g:14},av?{t:'⚠️ '+av,c:'#ffb84d'}:null],[
+    {t:_tPal('si'),p:1,f:function(){
+      if(!items[selIdx]||items[selIdx].pn!==pn||items[selIdx].desc!==ds){ var k=items.findIndex(function(i){ return i.pn===pn && i.desc===ds; }); if(k<0){ limpiarFormMov(); _palNo(p.id,_tPal('err')); return; } selIdx=k; }   // la lista pudo actualizarse mientras tanto
+      doMov(); }},
+    {t:_tPal('edi'),f:function(){ _palCerrar(); toast(_tPal('falta'),'err'); }},
+    {t:_tPal('no'),f:function(){ limpiarFormMov(); _palNo(p.id,_tPal('can')); }}]);
+}
+function _palFin(g){
+  if(g.ok){ var it=items.find(function(i){ return i.pn===g.pn && i.desc===g.desc; });
+    _palCaja('#00e676',_tPal('ok'),[{t:g.pn+' · '+g.desc,b:1,g:19},{t:'+'+g.qty.toLocaleString()+' '+_tPal('pz'),b:1,g:34},{t:g.id},{t:((user&&user.name)||'')+' · '+new Date().toLocaleString(),c:'#8b96a8',g:14},(it&&!g.lig)?{t:_tPal('st')+': '+(parseFloat(it.actual)||0).toLocaleString(),c:'#8b96a8',g:14}:null].concat(g.av.map(function(a){ return {t:a,c:'#ffb84d',g:15}; })),_palBot('otro')); return; }
+  _palCaja(g.duda?'#ffb84d':'#ff4d4d',_tPal(g.duda?'duda':'mal'),[{t:g.id,b:1,g:18}].concat((g.av.length?g.av:[_tPal('err')]).map(function(a){ return {t:a}; })),_palBot('rein'));
+}
+// ¿Quedó a medias? Marcado como recibido aquí (últimas 24 h) pero sin ningún movimiento: se deja registrar de nuevo (reclamarPallet lo repara)
+async function _palAMedias(id,p){
+  if(p.status!=='RECEIVED' || p.recibidoEn!=='P3' || p.vinculadoManual || !p.recibidoFecha || (Date.now()-Date.parse(p.recibidoFecha))>=86400000) return false;
+  try{ var c=db.collection('planta3_movimientos'), a=await c.where('pallet','==',id).limit(1).get(); if(!a.empty) return false; var b=await c.where('ref','==',id).limit(1).get(); return b.empty; }catch(e){ return false; }
+}
+function _palQuien(r){ return [r&&r.por, r&&r.fecha?new Date(r.fecha).toLocaleString():''].filter(Boolean).join(' · ')||'—'; }
 async function doMov(){
-  if(navigator.onLine===false){ alert(_tNet('off')); return; }   // sin WiFi no se registra nada
+  const _rf=document.getElementById('mfRef').value.trim(), esPal=!!(scanPallet && movTipo==='E' && _rf.toUpperCase()===scanPallet.id.toUpperCase());
+  if(navigator.onLine===false){ if(esPal) _palNo(scanPallet.id,_tNet('off')); else alert(_tNet('off')); return; }   // sin WiFi no se registra nada
   if(_movBusy){ toast('⏳ Espera, se está registrando…','info'); return; }
   _movBusy=true;
   const wd=setTimeout(function(){ _movBusy=false; },25000);   // seguro: nunca se queda trabado
+  const it0=items[selIdx]||{}, g=_palG=esPal?{id:scanPallet.id,pn:it0.pn,desc:it0.desc,qty:parseInt(document.getElementById('mfQty').value)||0,av:[],ok:false}:null;
+  if(g) _palEspera('gua'); 
   try{ await doMovInner(); }
-  catch(e){ console.error(e); toast('❌ Error al registrar: '+(e&&e.message?e.message:e),'err'); }
-  finally{ clearTimeout(wd); _movBusy=false; }
+  catch(e){ console.error(e); _avisoE('❌ Error al registrar: '+(e&&e.message?e.message:e)); }
+  finally{ clearTimeout(wd); _movBusy=false; _palG=null; if(g) _palFin(g); }
 }
 async function doMovInner() {
-  if (user && user.role === 'viewer') { toast('Solo lectura — sin permisos para movimientos','err'); return; }
-  if (selIdx===null) { toast('Selecciona un Part Number','err'); return; }
+  if (user && user.role === 'viewer') { _avisoE('Solo lectura — sin permisos para movimientos'); return; }
+  if (selIdx===null) { _avisoE('Selecciona un Part Number'); return; }
   const qty = parseInt(document.getElementById('mfQty').value)||0;
-  if (qty<=0) { toast('Cantidad inválida','err'); return; }
+  if (qty<=0) { _avisoE('Cantidad inválida'); return; }
   const item = items[selIdx];
   if (movTipo==='A') { await doAjuste(item, qty); return; }   // Ajuste: flujo aparte, no cuenta como consumo
-  if (movTipo==='S'&&qty>item.actual) { toast('Stock insuficiente: '+item.actual.toLocaleString()+' disponibles','err'); return; }
+  if (movTipo==='S'&&qty>item.actual) { _avisoE('Stock insuficiente: '+item.actual.toLocaleString()+' disponibles'); return; }
   const dest = document.getElementById('mfDest').value;
   const ref = document.getElementById('mfRef').value.trim();
   // Reclamo ATÓMICO del pallet: solo una persona/escaneo lo pasa de PENDIENTE a RECIBIDO (y repara pallets que quedaron a medias por falla de red)
@@ -2668,7 +2723,7 @@ async function doMovInner() {
   let palletInfo = null, rcInfo = null;
   if (esPalletScan) {
     const rc = await reclamarPallet();
-    if (!rc.ok) { limpiarFormMov(); alert('⚠️ '+rc.msg); return; }
+    if (!rc.ok) { limpiarFormMov(); _aviso('⚠️ '+rc.msg); return; }
     rcInfo = rc;
     palletInfo = {id:scanPallet.id, maq:rc.maq||'', planta:rc.planta||''};
     if (rc.reparado) toast(_tNet('rep',{id:palletInfo.id}),'info');
@@ -2695,9 +2750,11 @@ async function doMovInner() {
     if (palletInfo && !(res && res.timeout)) await _conTiempo(liberarPallet(palletInfo.id),8000);   // si fue tiempo agotado NO se libera: puede haberse guardado; al reescanear se verifica
     updateDash(); renderInv(); renderHist(); renderLocMap();
     selIdx=null; document.getElementById('movForm').className='mf'; document.getElementById('mfRef').value='';
-    alert(res && res.timeout ? _tNet('tout') : (res && res.neg ? res.err : _tNet('fail',{m:(res&&res.err)||''})));
+    if (_palG && res && res.timeout) _palG.duda=true;
+    _aviso(res && res.timeout ? _tNet('tout') : (res && res.neg ? res.err : _tNet('fail',{m:(res&&res.err)||''})));
     return;
   }
+  if (_palG) _palG.ok=true;
   updateDash(); renderInv(); renderHist(); renderLocMap();
   const lbl = {E:'✅ Entrada',S:'📤 Salida',T:'🔀 Traslado'};
   toast(lbl[movTipo]+': '+qty.toLocaleString()+' pzas · '+item.pn,'ok');
@@ -2942,20 +2999,27 @@ async function aplicarPallet(parts){
   scanPallet=null;
   var q=parseInt(parts[3]), id=(parts[4]||'').trim();
   if(!id||!(q>0)) return;
-  scanPallet={id:id,qty:q};
+  var mio=scanPallet={id:id,qty:q}, modo=movTipo, av='';
   document.getElementById('mfQty').value=q;
   document.getElementById('mfRef').value=id.toUpperCase();
+  _palEspera('ver');
   try{
-    var d=await db.collection('pallets_medio').doc(id).get();
-    if(d.exists){
-      var p=d.data();
-      if(p.status==='RECEIVED' && !(p.recibidoEn && p.recibidoEn!=='P3')) toast('⚠️ Pallet '+id+' YA fue recibido ('+(p.recibidoEn||'')+')','err');
-      else if(p.status==='RECEIVED' && p.recibidoEn==='P4' && (_esDeP3(id,p)||_yaEscaneadoEn(p,'P3'))) toast('⛔ '+_msgUnaVez(id,'IMS P3',_yaEscaneadoEn(p,'P4'),true),'err');
-      else if(p.status==='RECEIVED') toast('📦 Pallet recibido antes en '+p.recibidoEn+': se registrará como entrada a P3','info');
-      else if(p.status==='VOID') toast('⚠️ Pallet '+id+' está ANULADO','err');
-      else if(destPallet(p)&&destPallet(p)!==PALLET_DEST) toast('⚠️ Este pallet es para '+destPallet(p),'err');
+    var d=await _conTiempo(db.collection('pallets_medio').doc(id).get(),8000,null);
+    if(scanPallet!==mio) return;
+    if(d && d.exists){
+      var p=d.data(), ya=_yaEscaneadoEn(p,'P3'), medias=ya?await _palAMedias(id,p):false;
+      if(scanPallet!==mio) return;
+      if(ya && !medias){
+        // Etiqueta de material que P3 ya tiene: en Salida / Traslado / Ajuste sirve para elegir la parte, como siempre
+        if(modo!=='E' && p.recibidoEn==='P3'){ _palCerrar(); toast('📦 '+id+' · '+_tPal('ya',{q:_palQuien(ya)}),'info'); return; }
+        limpiarFormMov(); _palNo(id,_tPal('ya',{q:_palQuien(ya)})); return;
+      }
+      if(p.status==='RECEIVED' && p.recibidoEn==='P4' && _esDeP3(id,p)){ limpiarFormMov(); _palNo(id,_msgUnaVez(id,'IMS P3',_yaEscaneadoEn(p,'P4'),true)); return; }
+      if(p.status==='VOID'){ limpiarFormMov(); _palNo(id,_tPal('void')); return; }
+      if(p.status!=='RECEIVED' && p.planta!=='P3' && destPallet(p) && destPallet(p)!==PALLET_DEST) av=_tPal('otra',{d:destPallet(p)});
     }
-  }catch(e){}
+  }catch(e){ console.error('aplicarPallet',e); if(scanPallet!==mio) return; }
+  _palPregunta(av);
 }
 async function marcarPalletRecibido(ref){
   if(!scanPallet||!ref||ref.toUpperCase()!==scanPallet.id.toUpperCase()) return;
@@ -3015,7 +3079,8 @@ function processQRScan(text){
     } else {
       document.getElementById('movS').value=pn;
       renderMovList();
-      toast('🔍 '+pn+' — selecciona de la lista','info');
+      if(parts.length>=5 && (parts[4]||'').trim()) _palNo(parts[4].trim(),_tPal('np',{pn:pn}));
+      else toast('🔍 '+pn+' — selecciona de la lista','info');
     }
   }
 }
@@ -4765,7 +4830,7 @@ window.generarReporteFecha = generarReporteFecha;
   function colorDesc(d) { d = String(d || '').toUpperCase(); return /BLACK|NEGRO|BLK/.test(d) ? 'black' : /WHITE|BLANCO|WHT/.test(d) ? 'white' : 'gray'; }
   // solo cables DLC: familia GH39 con CABLE / DLC en la descripción
   function esCableDLC(pn) { return /^GH39/.test(String(pn || '').toUpperCase().replace(/[^A-Z0-9]/g, '')); }   // v55: todo GH39 del BOM es cable DLC
-  var APP_VER = 'v22dic-UNAVEZ';   // versión visible en el encabezado: se actualiza en cada entrega
+  var APP_VER = 'v22dic-GUARDADO';   // versión visible en el encabezado: se actualiza en cada entrega
   var LOCS = ['p3wh', 'p3wip', 'p3bt', 'p4ims', 'p4wip', 'p4pk', 'p3fl'];   // v49: sin 'Pre-Kit P3 (Almacén)': el pre-kit de P3 nunca pasa por el IMS P3 como bundle   // p3fl: pallets de P3 en ShipQR sin embarcar (Pre-Kit P3 Piso)
   var COL_MOV = 'dlc_cable_mov', COL_AUD = 'dlc_cable_auditoria', COL_CFG = 'dlc_cable_config';
   var IDLE_MS = 10 * 60 * 1000, MAX_FAILS = 5, LOCK_MIN = 5, PEND_H = 8;
