@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261222j";
+var APP_VERSION = "20261228a";
 (function(){
   try{
     var key = 'ims_p3_version';
@@ -2347,6 +2347,46 @@ function initIMSLangOnLoad(){
 }
 window.initIMSLangOnLoad = initIMSLangOnLoad;
 
+// [2026-12-28] Alta única de los Top Pad de S952 / S957 en el IMS P3, con stock 0 (la Matriz de envío y Cable DLC leen de aquí).
+// Solo corre con un Admin y una sola vez (queda marcado en dlc_cable_config/alta_top_pad). Si el código ya existe, no lo toca.
+const ALTA_TP = ['GH69-47303A','GH69-47307A'];
+const ALTA_TP_T = {
+  es:{ok:'✅ Se dieron de alta en el IMS P3 con stock 0:\n\n{l}\n\nAhora registra la ENTRADA con lo que hay físicamente en Planta 3.', ya:'ℹ️ Ya existían en el IMS P3 (no se modificaron):\n\n{l}', er:'❌ No se pudieron dar de alta los Top Pad: '},
+  en:{ok:'✅ Added to IMS P3 with stock 0:\n\n{l}\n\nNow record the ENTRY with the physical quantity in Plant 3.', ya:'ℹ️ Already in IMS P3 (not changed):\n\n{l}', er:'❌ The Top Pads could not be added: '},
+  ko:{ok:'✅ IMS P3에 재고 0으로 등록되었습니다:\n\n{l}\n\n이제 3공장의 실물 수량을 입고로 등록하세요.', ya:'ℹ️ IMS P3에 이미 있습니다 (변경 없음):\n\n{l}', er:'❌ Top Pad를 등록하지 못했습니다: '}
+};
+async function altaTopPadP3() {
+  if (!db || !user || user.role !== 'admin') return;
+  try { if (localStorage.getItem('ims3_alta_tp') === '1') return; } catch(e) {}
+  const T = ALTA_TP_T[IMS_LANG] || ALTA_TP_T.es, marca = db.collection('dlc_cable_config').doc('alta_top_pad'), nuevos = [], ya = [];
+  try {
+    const m = await marca.get({source:'server'});
+    if (!m.exists) {
+      for (const pn of ALTA_TP) {
+        const q3 = await db.collection('planta3_inventario').where('pn','==',pn).get({source:'server'});
+        if (!q3.empty) { q3.forEach(d => ya.push(pn + ' · ' + (d.data().desc||''))); continue; }
+        // sin duplicar: también cuenta si ya está escrito con espacios o minúsculas
+        const par = items.filter(i => String(i.pn||'').toUpperCase().replace(/\s+/g,'') === pn);
+        if (par.length) { par.forEach(i => ya.push(i.pn + ' · ' + (i.desc||''))); continue; }
+        // misma descripción que en el IMS P4, para que los dos sistemas liguen por código + descripción
+        let desc = 'TOP PAD';
+        const q4 = await db.collection('planta4_inventario').where('pn','==',pn).get({source:'server'}), pads = [];
+        q4.forEach(d => { const x = String(d.data().desc||'').trim(); if (/\bPAD\b/i.test(x)) pads.push(x); });
+        if (pads.length && !pads.some(x => x.toUpperCase() === desc)) desc = pads[0];
+        const ref = db.collection('planta3_inventario').doc(getDocId(pn, desc));
+        const ni = {pn:pn, desc:desc, familia:'GH69', inicial:0, precio:0, estatus:'DONE', ubicacion:'Almacén', entradas:0, salidas:0, actual:0,
+          historial:[{tipo:'INI', fecha:new Date().toISOString(), qty:0, loc:'Almacén', user:user.name||'', ref:'Alta Top Pad S952 / S957'}]};
+        const creado = await db.runTransaction(async tx => { const d = await tx.get(ref); if (d.exists) return false; tx.set(ref, ni); return true; });
+        (creado ? nuevos : ya).push(pn + ' · ' + desc);
+      }
+      await marca.set({hecho:true, fecha:new Date().toISOString(), user:user.name||'', nuevos:nuevos, ya:ya});
+      const msg = []; if (nuevos.length) msg.push(T.ok.replace('{l}', nuevos.join('\n'))); if (ya.length) msg.push(T.ya.replace('{l}', ya.join('\n')));
+      if (msg.length) setTimeout(function(){ alert(msg.join('\n\n')); }, 300);
+    }
+    try { localStorage.setItem('ims3_alta_tp','1'); } catch(e) {}
+  } catch(e) { console.error('altaTopPadP3', e); alert(T.er + (e && e.message || e)); }
+}
+
 function launch() {
   initIMSLangOnLoad();
   document.getElementById('loginScreen').style.display = 'none';
@@ -2374,6 +2414,7 @@ function launch() {
   document.getElementById('tbDate').textContent = new Date().toLocaleDateString('es-MX',{day:'2-digit',month:'short',year:'numeric'});
   startSync();
   loadFromFirestore();
+  if(user.role==='admin') setTimeout(altaTopPadP3, 2500);   // [2026-12-28]
   if(!isViewer){ updateDash(); renderInv(); renderHist(); renderLocMap(); buildAdmin(); }
 }
 
