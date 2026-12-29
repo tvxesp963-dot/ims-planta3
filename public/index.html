@@ -11,7 +11,7 @@
 /* ===== CONTROL DE VERSION (evita que celulares/laptops se queden con version vieja en cache) =====
    Cada vez que subas un index.html actualizado, cambia este numero (ej: 20260711).
    El sistema detecta el cambio y recarga automaticamente la version nueva. */
-var APP_VERSION = "20261228a";
+var APP_VERSION = "20261228b";
 (function(){
   try{
     var key = 'ims_p3_version';
@@ -5907,23 +5907,23 @@ window.generarReporteFecha = generarReporteFecha;
   Object.assign(I18N.es, {
     cmElige: 'Elige un código del BOM…', cmBusca: 'Buscar código, descripción o modelo', cmAdd: '＋ Agregar', cmFoco: 'Top Pad · S952 / S957', cmPin: 'Pin · va en el Bundle', cmResto: 'Otros códigos del BOM', cmDel: 'Quitar del control',
     cmPw: 'Confirma el cambio de componentes bajo control con la contraseña de Cable DLC.', cmMal: 'Elige un código de la lista.', cmOk: 'Componentes bajo control actualizados', cmConf: '¿Quitar {p} de esta pantalla? No cambia el inventario.', cmNada: 'Ningún código coincide con la búsqueda.', cmSinFoco: 'No encontré un Top Pad de S952 / S957 en el BOM activo ni en el IMS. Búscalo por código en la lista.',
-    cm4: 'Calidad · malo', cmSA: '{a} suelto / {b} ensamblado', cmSE: '{b} sin escanear', cmCab: 'cables', cmAddT: 'Agregar o quitar materiales', cmCol: 'Calidad (malo)', cdT: 'Detalle de pin y Top Pad: dónde está cada pieza', cdDon: 'Dónde está', cdMp: 'Materia prima suelta · {p} · {u}', cdSinU: 'sin ubicación', cdB: 'Dentro del Bundle {g}', cdG: 'Ensamblado en Gift Top {g}', cdK: 'Pre-Kit ensamblado {g}', cdC: 'Calidad (malo)', cdCero: 'Sin piezas en ninguna ubicación.', cdPal: 'Pallets producidos sin escanear', cdPl: 'Pallet', cdMq: 'Máquina', cdFe: 'Fecha', cdDe: 'Contiene', cdNota: 'El renglón Total es igual al de la tabla de arriba. Solo se listan los lugares que tienen piezas.', cmTabN: 'Pin y Top Pad no se suman con los cables. En WIP, «sin escanear» = pallets producidos que almacén aún no recibe.', cmNoBom: 'No está en el BOM activo', cmErr: 'No se pudo leer: ',
+    cm4: 'Calidad · malo', cmSA: '{a} suelto / {b} ensamblado', cmSE: '{b} sin escanear', cmPC: '{b} Gift Top sin escanear (por confirmar, no sumados)', cmSP: '{b} Gift Top sin Top Pad (no sumados)', cmFI: 'falta el conteo inicial en IMS P4', cdSP: 'Gift Top SIN Top Pad {g} (no suma)', cmCab: 'cables', cmAddT: 'Agregar o quitar materiales', cmCol: 'Calidad (malo)', cdT: 'Detalle de pin y Top Pad: dónde está cada pieza', cdDon: 'Dónde está', cdMp: 'Materia prima suelta · {p} · {u}', cdSinU: 'sin ubicación', cdB: 'Dentro del Bundle {g}', cdG: 'Ensamblado en Gift Top {g}', cdK: 'Pre-Kit ensamblado {g}', cdC: 'Calidad (malo)', cdCero: 'Sin piezas en ninguna ubicación.', cdPal: 'Pallets producidos sin escanear', cdPl: 'Pallet', cdMq: 'Máquina', cdFe: 'Fecha', cdDe: 'Contiene', cdNota: 'El renglón Total es igual al de la tabla de arriba. Solo se listan los lugares que tienen piezas.', cmTabN: 'Pin y Top Pad no se suman con los cables. En WIP, «sin escanear» = pallets producidos que almacén aún no recibe.', cmNoBom: 'No está en el BOM activo', cmErr: 'No se pudo leer: ',
     calQty: 'Cantidad', calNota: 'Motivo (opcional)', calMas: '＋ Agregar malo', calMenos: '− Dar salida', calMal: 'Escribe una cantidad entera mayor a 0.', calNoHay: 'En Calidad solo hay {n}. No se puede dar salida a más.', calConf: '{s}{q} pzas en Calidad de {p}. ¿Confirmar?', calOk: 'Calidad actualizada', calUlt: 'Último: {s}{q} · {u} · {f}', c_CALIDAD: 'Calidad · malo',
-    cmNota: 'Se cuenta 1 pieza por Gift Top, por Bundle y por Pre-Kit. Calidad es captura manual y no mueve el IMS: si la pieza mala sigue en el inventario, haz también el AJUSTE en el IMS para no contarla dos veces.'
+    cmNota: 'Se cuenta 1 pieza por Gift Top con Top Pad puesto (se marca en IMS P4), por Bundle y por Pre-Kit. Calidad es captura manual y no mueve el IMS: si la pieza mala sigue en el inventario, haz también el AJUSTE en el IMS para no contarla dos veces.'
   });
   Object.assign(I18N.en, {
     cmElige: 'Choose a BOM code…', cmBusca: 'Search code, description or model', cmAdd: '＋ Add', cmFoco: 'Top Pad · S952 / S957', cmPin: 'Pin · goes in the Bundle', cmResto: 'Other BOM codes', cmDel: 'Stop tracking',
     cmPw: 'Enter the DLC Cable password to confirm this change.', cmMal: 'Choose a code from the list.', cmOk: 'Tracked materials updated', cmConf: 'Stop tracking {p} on this screen? Inventory will not change.', cmNada: 'No code matches the search.', cmSinFoco: 'No S952 / S957 Top Pad was found in the active BOM or in IMS. Search for it by code in the list.',
-    cm4: 'Quality · NG', cmSA: '{a} raw material / {b} assembled', cmSE: '{b} pending scan', cmCab: 'cables', cmAddT: 'Add or remove materials', cmCol: 'Quality (NG)', cdT: 'Pin and Top Pad: location detail', cdDon: 'Location', cdMp: 'Raw material · {p} · {u}', cdSinU: 'no location assigned', cdB: 'Inside Bundle {g}', cdG: 'Assembled into Gift Top {g}', cdK: 'Assembled into Pre-Kit {g}', cdC: 'Quality (NG)', cdCero: 'No pieces in any location.', cdPal: 'Produced pallets pending scan', cdPl: 'Pallet', cdMq: 'Machine', cdFe: 'Date', cdDe: 'Contains', cdNota: 'The Total row matches the table above. Only locations with pieces are shown.', cmTabN: 'Pin and Top Pad are not included in the cable total. In WIP, “pending scan” = pallets already produced but not yet received by the warehouse.', cmNoBom: 'Not in the active BOM', cmErr: 'Could not read: ',
+    cm4: 'Quality · NG', cmSA: '{a} raw material / {b} assembled', cmSE: '{b} pending scan', cmPC: '{b} Gift Tops pending scan (unconfirmed, not counted)', cmSP: '{b} Gift Tops without Top Pad (not counted)', cmFI: 'initial count missing in IMS P4', cdSP: 'Gift Top WITHOUT Top Pad {g} (not counted)', cmCab: 'cables', cmAddT: 'Add or remove materials', cmCol: 'Quality (NG)', cdT: 'Pin and Top Pad: location detail', cdDon: 'Location', cdMp: 'Raw material · {p} · {u}', cdSinU: 'no location assigned', cdB: 'Inside Bundle {g}', cdG: 'Assembled into Gift Top {g}', cdK: 'Assembled into Pre-Kit {g}', cdC: 'Quality (NG)', cdCero: 'No pieces in any location.', cdPal: 'Produced pallets pending scan', cdPl: 'Pallet', cdMq: 'Machine', cdFe: 'Date', cdDe: 'Contains', cdNota: 'The Total row matches the table above. Only locations with pieces are shown.', cmTabN: 'Pin and Top Pad are not included in the cable total. In WIP, “pending scan” = pallets already produced but not yet received by the warehouse.', cmNoBom: 'Not in the active BOM', cmErr: 'Could not read: ',
     calQty: 'Quantity', calNota: 'Reason (optional)', calMas: '＋ Add NG', calMenos: '− Remove NG', calMal: 'Enter a whole quantity greater than 0.', calNoHay: 'There are only {n} NG pieces in Quality. You cannot remove more than that.', calConf: '{s}{q} NG pcs of {p} in Quality. Confirm?', calOk: 'NG quantity updated', calUlt: 'Last: {s}{q} · {u} · {f}', c_CALIDAD: 'Quality · NG',
-    cmNota: '1 piece is counted per Gift Top, Bundle and Pre-Kit. NG quantity is entered by hand and does not change IMS stock: if the NG pieces are still in IMS stock, post an ADJUSTMENT there too so they are not counted twice.'
+    cmNota: '1 piece is counted per Gift Top with its Top Pad installed (marked in IMS P4), Bundle and Pre-Kit. NG quantity is entered by hand and does not change IMS stock: if the NG pieces are still in IMS stock, post an ADJUSTMENT there too so they are not counted twice.'
   });
   Object.assign(I18N.ko, {
     cmElige: 'BOM 코드 선택…', cmBusca: '코드, 설명 또는 모델 검색', cmAdd: '＋ 추가', cmFoco: 'Top Pad · S952 / S957', cmPin: '핀 · 번들에 포함', cmResto: '기타 BOM 코드', cmDel: '관리에서 제거',
     cmPw: 'Cable DLC 비밀번호로 관리 부품 변경을 확인하세요.', cmMal: '목록에서 코드를 선택하세요.', cmOk: '관리 부품이 변경되었습니다', cmConf: '{p}을(를) 이 화면에서 제거할까요? 재고는 변경되지 않습니다.', cmNada: '검색 결과가 없습니다.', cmSinFoco: '현재 BOM과 IMS에서 S952 / S957 Top Pad를 찾을 수 없습니다. 목록에서 코드로 검색하세요.',
-    cm4: '품질 · 불량', cmSA: '{a} 원자재 / {b} 조립 완료', cmSE: '{b} 스캔 대기', cmCab: '케이블', cmAddT: '자재 추가 또는 제거', cmCol: '품질 (불량)', cdT: '핀 및 Top Pad 위치 상세', cdDon: '위치', cdMp: '원자재 · {p} · {u}', cdSinU: '위치 미지정', cdB: '번들 {g}에 포함', cdG: 'Gift Top {g}에 조립 완료', cdK: '프리킷 {g}에 조립 완료', cdC: '품질 (불량)', cdCero: '현재 보유 수량이 없습니다.', cdPal: '생산 완료 · 스캔 대기 팔레트', cdPl: '팔레트', cdMq: '설비', cdFe: '날짜', cdDe: '내용물', cdNota: '합계 행은 위 표와 일치합니다. 부품이 있는 위치만 표시합니다.', cmTabN: '핀과 Top Pad는 케이블 합계에 포함되지 않습니다. WIP의 «스캔 대기» = 생산은 완료되었으나 창고에서 아직 입고하지 않은 팔레트입니다.', cmNoBom: '현재 BOM에 없음', cmErr: '읽을 수 없음: ',
+    cm4: '품질 · 불량', cmSA: '{a} 원자재 / {b} 조립 완료', cmSE: '{b} 스캔 대기', cmPC: 'Gift Top {b}개 스캔 대기 (미확인, 합계 제외)', cmSP: 'Top Pad 미부착 Gift Top {b}개 (합계 제외)', cmFI: 'IMS P4 초기 실사 필요', cdSP: 'Top Pad 미부착 Gift Top {g} (합계 제외)', cmCab: '케이블', cmAddT: '자재 추가 또는 제거', cmCol: '품질 (불량)', cdT: '핀 및 Top Pad 위치 상세', cdDon: '위치', cdMp: '원자재 · {p} · {u}', cdSinU: '위치 미지정', cdB: '번들 {g}에 포함', cdG: 'Gift Top {g}에 조립 완료', cdK: '프리킷 {g}에 조립 완료', cdC: '품질 (불량)', cdCero: '현재 보유 수량이 없습니다.', cdPal: '생산 완료 · 스캔 대기 팔레트', cdPl: '팔레트', cdMq: '설비', cdFe: '날짜', cdDe: '내용물', cdNota: '합계 행은 위 표와 일치합니다. 부품이 있는 위치만 표시합니다.', cmTabN: '핀과 Top Pad는 케이블 합계에 포함되지 않습니다. WIP의 «스캔 대기» = 생산은 완료되었으나 창고에서 아직 입고하지 않은 팔레트입니다.', cmNoBom: '현재 BOM에 없음', cmErr: '읽을 수 없음: ',
     calQty: '수량', calNota: '사유 (선택)', calMas: '＋ 불량 추가', calMenos: '− 출고 처리', calMal: '0보다 큰 정수를 입력하세요.', calNoHay: '품질 불량 수량은 {n}개뿐입니다. 그 이상 출고할 수 없습니다.', calConf: '{p} 품질 불량 {s}{q}개. 확인하시겠습니까?', calOk: '품질 수량이 업데이트되었습니다', calUlt: '최근: {s}{q} · {u} · {f}', c_CALIDAD: '품질 · 불량',
-    cmNota: 'Gift Top, 번들, 프리킷 1개당 1개로 계산합니다. 품질은 수동 입력이며 IMS 재고를 변경하지 않습니다. 불량품이 아직 재고에 있으면 중복 계산되지 않도록 IMS에서도 조정하세요.'
+    cmNota: 'Top Pad가 부착된 Gift Top(IMS P4에서 표시), 번들, 프리킷 1개당 1개로 계산합니다. 품질은 수동 입력이며 IMS 재고를 변경하지 않습니다. 불량품이 아직 재고에 있으면 중복 계산되지 않도록 IMS에서도 조정하세요.'
   });
   function cU(x) { return String(x == null ? '' : x).trim().toUpperCase().replace(/\s+/g, ' '); }
   function cKey(pn, d) { return nk(pn) + '|' + cU(d); }
@@ -5967,6 +5967,14 @@ window.generarReporteFecha = generarReporteFecha;
     COMPS = COMPS.concat(cAuto());
     var act = COMPS.filter(function (x) { return x && x.activo !== false; }); if (!act.length) return;
     if (act.some(function (x) { var g = cReg(x); return g.top || cBun(g); })) { try { var q = await db.collection('pallets_medio').where('status', '==', 'PENDING').get(); c.pend = q.docs.map(function (x) { return x.data(); }); } catch (e1) { c.err.push('pallets_medio · ' + e1.message); c.noPend = true; } }
+    if (act.some(function (x) { return cReg(x).top; })) {   // [2026-12-28] Gift Top sin Top Pad: se captura en IMS P4, aquí solo se lee
+      try {
+        var qs = await db.collection('pallets_medio').where('tpPend', '>', 0).get(), ci = await db.collection('ims_config').doc('top_pad_p4').get();
+        c.sinTP = qs.docs.map(function (x) { return x.data(); }).filter(function (m) { return m.status === 'RECEIVED' && m.recibidoEn === 'P4' && m.topPad === 'SIN'; }).map(function (m) { return { pn: m.parte, desc: m.desc, modelo: m.modelo, q: Number(m.tpPend) || 0 }; });
+        var ini = ci.exists ? ci.data().ini || {} : null; c.iniTP = !!ini;
+        Object.keys(ini || {}).forEach(function (k) { var g = ini[k]; if (Number(g.pend) > 0) c.sinTP.push({ pn: g.pn, desc: g.desc, modelo: g.modelo, q: Number(g.pend) }); });
+      } catch (e3) { c.err.push('Top Pad · ' + e3.message); c.noPend = true; }
+    }
     if (st.movs.length >= 2000) { try { var q2 = await db.collection(COL_MOV).where('tipo', '==', 'CALIDAD').get(); c.cal = q2.docs.map(function (x) { var o = x.data(); o.id = x.id; return o; }); } catch (e2) { c.err.push('calidad · ' + e2.message); c.noCal = true; } }   // la pantalla solo carga los últimos 2000 movimientos
   }
   function cReg(x) { var b = cBom()[cKey(x.pn, x.desc)]; return b || { k: cKey(x.pn, x.desc), pn: cU(x.pn), desc: cU(x.desc), mods: (x.mods || []).map(cU), top: x.top === true, buns: {}, fuera: true }; }
@@ -6014,8 +6022,17 @@ window.generarReporteFecha = generarReporteFecha;
     } else {
       if (r.top) {
         var gs = {}; (p.filas || []).forEach(function (f) { var d = cU(f.desc || f.descripcion || f.description), pn = cU(f.pn); if (pn && cEsGift(d) && r.mods.indexOf(cU(f.sm)) >= 0) gs[cKey(pn, d)] = { pn: pn, desc: d }; });
-        Object.keys(gs).forEach(function (k) { var g4 = cAL(cLineas(inv, gs[k])); C.p4ims.e += g4.a; C.p4wip.e += g4.w; var g3 = cSuma(cLineas(i3, gs[k])), pg = pend(gs[k]); C.p3wh.e += g3; det(T('cdG', { g: nom(gs[k]) }), { p3wh: g3, p4ims: g4.a, p4wip: g4.w + pg }); });
-        C.p4wip.e += pen; C.p4wip.se = pen;
+        // [2026-12-28] solo cuenta el Gift Top CON Top Pad. Los pallets sin escanear quedan por confirmar: su pad sigue contado como suelto hasta que P4 los recibe
+        var sp = 0;
+        Object.keys(gs).forEach(function (k) {
+          var g = gs[k], g4 = cAL(cLineas(inv, g)), g3 = cSuma(cLineas(i3, g)), f = 0;
+          (c.sinTP || []).forEach(function (m) { if (nk(m.pn) === nk(g.pn) && (!cU(m.desc) || cU(m.desc) === g.desc) && r.mods.indexOf(cU(m.modelo)) >= 0) f += m.q; });
+          pend(g); f = Math.min(f, Math.max(0, g4.a) + Math.max(0, g4.w)); sp += f;
+          var qa = Math.min(f, Math.max(0, g4.a)), ea = g4.a - qa, ew = g4.w - (f - qa);
+          C.p4ims.e += ea; C.p4wip.e += ew; C.p3wh.e += g3;
+          det(T('cdG', { g: nom(g) }), { p3wh: g3, p4ims: ea, p4wip: ew }); if (f) o.det.push({ t: T('cdSP', { g: nom(g) }) + ': ' + n(f), c: {} });
+        });
+        C.p4ims.sp = sp; C.p4ims.fi = !c.iniTP; C.p4wip.pc = pen;
       }
       (p.palPend || []).forEach(function (m) { if (!cPallet(m, r)) return; var q = Number(m.quantity) || 0, k = cU(m.part_number) + ' · ' + cU(m.modelo); fq += q; pk[k] = (pk[k] || 0) + q; }); C.p4pk.e = fq; Object.keys(pk).sort().forEach(function (k) { det(T('cdK', { g: k }), { p4pk: pk[k] }); });
     }
@@ -6038,6 +6055,7 @@ window.generarReporteFecha = generarReporteFecha;
         var v = q.s + q.e, sub = [];
         if ((l === 'p4ims' || l === 'p4wip' || l === 'p3wh') && v && (l !== 'p3wh' || q.e)) sub.push(T('cmSA', { a: n(q.s), b: n(q.e) }));
         if (q.se) sub.push(T('cmSE', { b: n(q.se) }));
+        if (q.sp) sub.push(T('cmSP', { b: n(q.sp) })); if (q.pc) sub.push(T('cmPC', { b: n(q.pc) })); if (q.fi) sub.push('⚠ ' + T('cmFI'));
         return '<td><b' + neg(v) + '>' + n(v) + '</b>' + (sub.length ? '<br><span class="dlc-mut">' + h(sub.join(' · ')) + '</span>' : '') + '</td>';
       }).join('') + '<td><b' + (o.cal > 0 ? ' style="color:var(--red)"' : '') + '>' + (o.cal == null ? '—' : n(o.cal)) + '</b>' + (cap && o.cal != null ? '<button class="dlc-b2"' + bt + ' title="' + h(T('calMas')) + '" aria-label="' + h(T('calMas')) + '" onclick="dlc.calAbrir(' + ix + ')">✏️</button>' : '') + '</td><td><b>' + (o.mal ? '—' : n(o.tot)) + '</b></td></tr>';
     }).join('');
